@@ -9,6 +9,7 @@ use App\Services\Assignment\AssignmentStrategyInterface;
 use App\Services\Assignment\LeastLoadStrategy;
 use App\Services\Assignment\ManualStrategy;
 use App\Services\Assignment\RoundRobinStrategy;
+use App\Services\Assignment\SkillBasedStrategy;
 
 class TicketAssignmentService
 {
@@ -22,6 +23,7 @@ class TicketAssignmentService
             'round_robin' => RoundRobinStrategy::class,
             'least_load' => LeastLoadStrategy::class,
             'ai' => AiDepartmentLoadStrategy::class,
+            'skills' => SkillBasedStrategy::class,
         ];
     }
 

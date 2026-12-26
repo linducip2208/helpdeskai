@@ -14,6 +14,7 @@ class KnowledgeController extends Controller
     {
         $articles = KnowledgeArticle::with('category')
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->when($request->search, fn ($q) => $q->where(function ($q) use ($request) {
                 $q->where('title', 'like', "%{$request->search}%")
                     ->orWhere('content', 'like', "%{$request->search}%");
@@ -31,8 +32,8 @@ class KnowledgeController extends Controller
     public function show(KnowledgeArticle $article): JsonResponse
     {
         abort_unless(
-            $article->status === 'published'
-                || request()->user()->hasRole(['super-admin', 'admin', 'manager', 'agent']),
+            ($article->status === 'published' && $article->visibility === 'public')
+                || request()->user()?->hasRole(['super-admin', 'admin', 'manager', 'agent']),
             404
         );
 
@@ -54,6 +55,7 @@ class KnowledgeController extends Controller
 
         $articles = KnowledgeArticle::with('category:id,name')
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->where(function ($q) use ($like) {
                 $q->where('title', 'like', $like)->orWhere('content', 'like', $like);
             })
@@ -91,6 +93,7 @@ class KnowledgeController extends Controller
 
         $articles = $category->articles()
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->latest()
             ->paginate(15);
 

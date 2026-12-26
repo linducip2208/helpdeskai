@@ -7,9 +7,12 @@ use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\KnowledgeController;
 use App\Http\Controllers\Api\TicketController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\EmailWebhookController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/api_v1.php';
+
+Route::post('/email/webhook', EmailWebhookController::class)->name('api.email.webhook')->middleware('throttle:60,1');
 
 Route::post('/login', [AuthController::class, 'login'])->name('api.login')->middleware('throttle:'.config('rate-limits.api_login').',1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout')->middleware('api.auth');

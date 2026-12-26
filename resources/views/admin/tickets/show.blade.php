@@ -337,10 +337,9 @@
                     <form action="{{ route('admin.tickets.update-status', $ticket ?? 0) }}" method="POST">
                         @csrf @method('PATCH')
                         <select name="status" onchange="this.form.submit()" class="form-select">
-                            <option value="open" {{ ($ticket->status ?? '') === 'open' ? 'selected' : '' }}>Open</option>
-                            <option value="pending" {{ ($ticket->status ?? '') === 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="resolved" {{ ($ticket->status ?? '') === 'resolved' ? 'selected' : '' }}>Resolved</option>
-                            <option value="closed" {{ ($ticket->status ?? '') === 'closed' ? 'selected' : '' }}>Closed</option>
+                            @foreach(['open' => 'Open', 'in_progress' => 'In Progress', 'waiting' => 'Waiting', 'answered' => 'Answered', 'resolved' => 'Resolved', 'closed' => 'Closed'] as $value => $label)
+                            <option value="{{ $value }}" {{ ($ticket->status->value ?? $ticket->status ?? '') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
                         </select>
                     </form>
                 </div>
@@ -366,6 +365,17 @@
                             <option value="{{ $agent->id }}" {{ ($ticket->assigned_to ?? '') == $agent->id ? 'selected' : '' }}>{{ $agent->name }}</option>
                             @endforeach
                         </select>
+                    </form>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">Snooze / Follow-up</label>
+                    @if($ticket->snoozed_until)
+                        <p class="small text-muted mb-2">Snoozed until {{ $ticket->snoozed_until->format('Y-m-d H:i') }}</p>
+                    @endif
+                    <form action="{{ route('admin.tickets.snooze', $ticket ?? 0) }}" method="POST" class="d-flex gap-2">
+                        @csrf
+                        <input type="datetime-local" name="until" class="form-control form-control-sm" min="{{ now()->format('Y-m-d\TH:i') }}" required>
+                        <button type="submit" class="btn btn-sm">Snooze</button>
                     </form>
                 </div>
             </div>

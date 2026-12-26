@@ -9,6 +9,7 @@ use App\Services\AiService;
 use App\Services\KnowledgeRagService;
 use App\Services\TicketService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AiAssistantController extends Controller
 {
@@ -100,6 +101,61 @@ class AiAssistantController extends Controller
             'success' => true,
             'data' => $result,
             'message' => 'Grounded answer generated.',
+        ]);
+    }
+
+    public function translate(Ticket $ticket, Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'text' => 'required|string|max:10000',
+            'target' => 'required|string|in:en,id',
+        ]);
+
+        $target = $validated['target'] === 'en' ? 'English' : 'Indonesian';
+        $result = app(AiService::class)->dispatch('ticket.translate', [
+            ['role' => 'system', 'content' => "Translate the support message into {$target}. Preserve meaning, tone, names, numbers and formatting. Output ONLY the translated text."],
+            ['role' => 'user', 'content' => $validated['text']],
+        ], ['temperature' => 0.2]);
+
+        return $this->aiTextResponse($result, 'Translation generated.');
+    }
+
+    public function rewrite(Ticket $ticket, Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'text' => 'required|string|max:10000',
+            'tone' => 'required|string|in:professional,friendly,concise,empathetic',
+        ]);
+
+        $result = app(AiService::class)->dispatch('ticket.rewrite', [
+            ['role' => 'system', 'content' => "Rewrite the support agent reply in a {$validated['tone']} tone. Keep facts accurate, do not invent details, and output ONLY the rewritten reply."],
+            ['role' => 'user', 'content' => $validated['text']],
+        ], ['temperature' => 0.4]);
+
+        return $this->aiTextResponse($result, 'Reply rewritten.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $result
+     */
+    private function aiTextResponse(array $result, string $message): JsonResponse
+    {
+        if (empty($result['content'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'AI unavailable. Ticket data unchanged.',
+                'errors' => [],
+            ], 503);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'raw' => $result['content'],
+                'provider' => $result['provider'] ?? null,
+                'model' => $result['model'] ?? null,
+            ],
+            'message' => $message,
         ]);
     }
 }

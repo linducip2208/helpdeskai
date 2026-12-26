@@ -60,6 +60,7 @@ class User extends Authenticatable
         'timezone', 'role', 'is_active', 'last_active_at',
         'organization_id', 'vip', 'internal_notes',
         'telegram_id', 'whatsapp_id',
+        'skills', 'max_open_tickets',
     ];
 
     protected $hidden = [
@@ -81,6 +82,8 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'vip' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
+            'skills' => 'array',
+            'max_open_tickets' => 'integer',
         ];
     }
 

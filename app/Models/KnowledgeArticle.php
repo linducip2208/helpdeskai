@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $meta_description
  * @property array|null $tags
  * @property string $language
+ * @property string $visibility
  * @property array|null $metadata
  * @property string $embedding_status
  * @property Carbon|null $published_at
@@ -52,6 +53,11 @@ class KnowledgeArticle extends Model
     public function scopePublished($query)
     {
         return $query->where('status', 'published');
+    }
+
+    public function scopePublic($query)
+    {
+        return $query->where('visibility', 'public');
     }
 
     public function category(): BelongsTo

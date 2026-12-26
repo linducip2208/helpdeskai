@@ -79,6 +79,7 @@ class TicketService
         }
 
         app(WebhookService::class)->dispatch('ticket.created', $ticket->fresh() ?? $ticket);
+        app(ChatOpsService::class)->notify('ticket.created', $ticket->fresh() ?? $ticket);
 
         $this->notifyOnCreate($ticket);
 
@@ -110,6 +111,7 @@ class TicketService
 
         app(WebhookService::class)->dispatch('ticket.assigned', $ticket->fresh() ?? $ticket, ['assigned_to' => $userId]);
         broadcast(new TicketAssigned($ticket, $userId))->toOthers();
+        app(ChatOpsService::class)->notify('ticket.assigned', $ticket, "Ticket {$ticket->uid} assigned to agent #{$userId}");
 
         return $ticket;
     }
@@ -162,6 +164,7 @@ class TicketService
 
         app(WebhookService::class)->dispatch('ticket.status_changed', $ticket->fresh() ?? $ticket, ['from' => $oldStatus, 'to' => $status]);
         broadcast(new TicketStatusChanged($ticket, $oldStatus, $status))->toOthers();
+        app(ChatOpsService::class)->notify('ticket.status_changed', $ticket, "Ticket {$ticket->uid} status: {$oldStatus} -> {$status}");
 
         return $ticket;
     }
@@ -493,6 +496,11 @@ class TicketService
             $ticket->update(['status' => TicketStatus::InProgress->value]);
         }
 
+        // A customer reply wakes a snoozed ticket so the follow-up surfacing stops.
+        if (! $isInternal && $userId === $ticket->user_id && $ticket->snoozed_until !== null) {
+            $ticket->update(['snoozed_until' => null]);
+        }
+
         if (! $isInternal && $userId !== $ticket->user_id && $ticket->first_response_at === null) {
             $ticket->update(['first_response_at' => now()]);
         }
@@ -529,9 +537,24 @@ class TicketService
 
         if (! $isInternal) {
             app(WebhookService::class)->dispatch('ticket.replied', $ticket->fresh() ?? $ticket, ['reply_id' => $reply->id]);
+            app(ChatOpsService::class)->notify('ticket.replied', $ticket, "New reply on {$ticket->uid}: ".Str::limit($body, 120));
         }
 
         return $reply;
+    }
+
+    public function snoozeTicket(Ticket $ticket, Carbon $until, ?int $actorId = null): Ticket
+    {
+        $ticket->update(['snoozed_until' => $until]);
+
+        ActivityLogService::log(
+            'ticket_snooze',
+            $ticket,
+            $ticket->subject,
+            ['until' => $until->toIso8601String(), 'by' => $actorId]
+        );
+
+        return $ticket->fresh();
     }
 
     public static function attachmentRules(): array

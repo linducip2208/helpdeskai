@@ -1,5 +1,18 @@
 # 12 — Changelog
 
+## 1.2.0 (2026-12-26) - Round 3: inbox operations, routing, KB visibility, AI assist
+
+- Email inbound entrypoint: `POST /api/email/webhook` (shared secret `X-Email-Webhook-Secret`, `EMAIL_INBOUND_SECRET`) + `php artisan email:parse --file=payload.json` CLI; mailbox→department routing via `HELPDESK_INBOUND_MAILBOXES` JSON map (`EmailPipingService`).
+- Ticket snooze/follow-up: `tickets.snoozed_until`, `POST /admin/tickets/{ticket}/snooze` (until datetime or hours), `tickets:snooze` scheduler every 5 minutes notifies assignee and clears; customer reply auto-wakes.
+- Assignment: new `skills` strategy matching ticket tags to agent `skills` and respecting `max_open_tickets` capacity; Admin → Users fields for skills/capacity.
+- Knowledge Base: per-article `language` and `visibility` (`public`/`internal`) editable in admin; internal articles excluded from public portal, API, RAG retrieval, sitemap and IndexNow.
+- AI: `ticket.translate` (`POST /admin/tickets/{ticket}/ai-translate`) and `ticket.rewrite` (`POST .../ai-rewrite`, tones) using the provider registry with usage/budget logging.
+- Reports: `reports:digest` daily 07:00 emails yesterday's KPIs to active admins (`DailyDigestMail`).
+- ChatOps: optional Slack and Microsoft Teams incoming webhook mirroring for ticket created/assigned/status/reply events (`SLACK_WEBHOOK_URL`, `TEAMS_WEBHOOK_URL`).
+- Ops/CI: Dockerfile + `compose.yaml` + entrypoint; CI MySQL 8 job added alongside SQLite.
+- Docs synced: removed unimplemented `ticket.predict`/`kb.gap` claims from feature docs; documented real email piping command/webhook and limitations.
+- Verified: 195 tests / 663 assertions ALL PASS, PHPStan level 2 = 0 errors, Pint clean, `composer audit` 0 advisories, `npm run build` OK, OpenAPI 41 paths.
+
 ## 1.1.0 (2026-10-09) — Round 2: channels, SSO, assignment, QA, ops
 
 - Auth: Google OAuth login via Socialite (config-gated `GOOGLE_CLIENT_ID/SECRET`, auto-register + link by email, `SocialLoginTest` 4 tests mocked).

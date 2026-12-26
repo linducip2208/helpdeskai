@@ -141,7 +141,7 @@ class ExportPseo extends Command
         }
 
         if (class_exists(KnowledgeArticle::class)) {
-            foreach (KnowledgeArticle::where('status', 'published')->get(['slug', 'updated_at']) as $a) {
+            foreach (KnowledgeArticle::where('status', 'published')->where('visibility', 'public')->get(['slug', 'updated_at']) as $a) {
                 $all[] = ['loc' => rtrim($baseUrl, '/').'/knowledge-base/'.$a->slug, 'priority' => '0.6', 'lastmod' => $a->updated_at?->toAtomString()];
             }
         }

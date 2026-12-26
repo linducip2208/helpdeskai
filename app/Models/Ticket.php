@@ -33,6 +33,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $resolved_at
  * @property Carbon|null $sla_pause_started_at
  * @property int $sla_paused_seconds
+ * @property Carbon|null $snoozed_until
  * @property string|null $language
  * @property int|null $satisfaction_rating
  * @property string|null $satisfaction_comment
@@ -96,6 +97,7 @@ class Ticket extends Model
             'sla_warned_at' => 'datetime',
             'sla_paused_seconds' => 'integer',
             'sla_pause_started_at' => 'datetime',
+            'snoozed_until' => 'datetime',
             'sla_breached' => 'boolean',
             'satisfaction_rating' => 'integer',
             'first_response_at' => 'datetime',

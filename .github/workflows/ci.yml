@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
+      APP_ENV: testing
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
       DB_CONNECTION: sqlite
       DB_DATABASE: ":memory:"
       QUEUE_CONNECTION: sync
@@ -53,3 +55,46 @@ jobs:
 
       - name: Build frontend assets
         run: npm run build
+
+  mysql:
+    name: Tests (MySQL 8)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: helpdesk_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_DATABASE: helpdesk_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, json, mbstring, openssl, pcre, pdo_mysql, pdo_sqlite, sqlite3, tokenizer, xml, intl
+          coverage: none
+      - name: Install PHP dependencies
+        run: COMPOSER_NO_SCRIPTS=1 composer install --prefer-dist --no-progress --no-interaction
+      - name: Run tests (MySQL 8)
+        run: php artisan test

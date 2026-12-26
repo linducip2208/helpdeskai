@@ -37,6 +37,16 @@
                         @endforeach
                     </div>
                     <div class="mb-3">
+                        <label for="skills" class="form-label">Agent Skills (comma separated, matched against ticket tags)</label>
+                        <input type="text" name="skills" id="skills" value="{{ old('skills') }}" placeholder="billing, technical, onboarding" class="form-control">
+                        @error('skills')<p class="text-danger small mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="max_open_tickets" class="form-label">Max Open Tickets (blank = unlimited)</label>
+                        <input type="number" name="max_open_tickets" id="max_open_tickets" value="{{ old('max_open_tickets') }}" min="1" max="999" class="form-control">
+                        @error('max_open_tickets')<p class="text-danger small mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="mb-3">
                         <label class="form-check">
                             <input type="checkbox" name="is_active" value="1" checked class="form-check-input">
                             <span class="form-check-label">Active</span>

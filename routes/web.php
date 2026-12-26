@@ -163,11 +163,14 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::patch('/tickets/{ticket}/assign', [AdminTicketController::class, 'assign'])->name('tickets.assign')->middleware('permission:tickets.assign');
     Route::patch('/tickets/{ticket}/update-status', [AdminTicketController::class, 'updateStatus'])->name('tickets.update-status')->middleware('permission:tickets.update');
     Route::patch('/tickets/{ticket}/update-priority', [AdminTicketController::class, 'updatePriority'])->name('tickets.update-priority')->middleware('permission:tickets.update');
+    Route::post('/tickets/{ticket}/snooze', [AdminTicketController::class, 'snooze'])->name('tickets.snooze')->middleware('permission:tickets.update');
     Route::post('/tickets/{ticket}/suggest', [AdminTicketController::class, 'suggest'])->name('tickets.suggest')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/ai-summary', [AiAssistantController::class, 'summarize'])->name('tickets.ai-summary')->middleware('permission:ai.use');
     Route::get('/tickets/{ticket}/ai-similar', [AiAssistantController::class, 'similar'])->name('tickets.ai-similar')->middleware('permission:ai.use');
     Route::get('/tickets/{ticket}/ai-recommend', [AiAssistantController::class, 'recommend'])->name('tickets.ai-recommend')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/ai-answer', [AiAssistantController::class, 'kbAnswer'])->name('tickets.ai-answer')->middleware('permission:ai.use');
+    Route::post('/tickets/{ticket}/ai-translate', [AiAssistantController::class, 'translate'])->name('tickets.ai-translate')->middleware('permission:ai.use');
+    Route::post('/tickets/{ticket}/ai-rewrite', [AiAssistantController::class, 'rewrite'])->name('tickets.ai-rewrite')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/merge', [AdminTicketController::class, 'merge'])->name('tickets.merge')->middleware('permission:tickets.merge');
     Route::post('/tickets/{ticket}/link', [AdminTicketController::class, 'link'])->name('tickets.link')->middleware('permission:tickets.update');
     Route::post('/tickets/{ticket}/tags', [AdminTicketController::class, 'addTag'])->name('tickets.tags.store')->middleware('permission:tickets.update');

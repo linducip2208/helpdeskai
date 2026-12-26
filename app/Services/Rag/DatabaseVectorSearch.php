@@ -28,6 +28,7 @@ class DatabaseVectorSearch implements VectorSearchInterface
         }
 
         $articles = KnowledgeArticle::published()
+            ->public()
             ->when($language, fn ($q) => $q->where('language', $language))
             ->orderByDesc('is_featured')
             ->orderByDesc('helpful_count')

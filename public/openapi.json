@@ -324,6 +324,38 @@
                 }
             }
         },
+        "/api/email/webhook": {
+            "post": {
+                "operationId": "api.email.webhook",
+                "summary": "api.email.webhook",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Email"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "OK \u2014 envelope {success, data, message}"
+                    },
+                    "201": {
+                        "description": "Created"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
         "/api/knowledge": {
             "get": {
                 "operationId": "api.knowledge.index",

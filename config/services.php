@@ -57,4 +57,9 @@ return [
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
+    'chatops' => [
+        'slack_webhook' => env('SLACK_WEBHOOK_URL'),
+        'teams_webhook' => env('TEAMS_WEBHOOK_URL'),
+    ],
+
 ];

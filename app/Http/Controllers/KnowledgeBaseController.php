@@ -13,12 +13,13 @@ class KnowledgeBaseController extends Controller
     public function index(): View
     {
         $categories = KnowledgeCategory::where('is_active', true)
-            ->withCount('articles')
+            ->withCount(['articles' => fn ($q) => $q->where('status', 'published')->where('visibility', 'public')])
             ->orderBy('sort_order')
             ->get();
 
         $featuredArticles = KnowledgeArticle::with('category')
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->where('is_featured', true)
             ->latest()
             ->take(6)
@@ -36,6 +37,7 @@ class KnowledgeBaseController extends Controller
 
         $articles = $category->articles()
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->latest()
             ->paginate(15);
 
@@ -49,6 +51,7 @@ class KnowledgeBaseController extends Controller
     {
         $article = KnowledgeArticle::where('slug', $slug)
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->firstOrFail();
 
         $article->load(['category', 'user']);
@@ -57,6 +60,7 @@ class KnowledgeBaseController extends Controller
         $relatedArticles = KnowledgeArticle::where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
             ->where('status', 'published')
+            ->where('visibility', 'public')
             ->latest()
             ->take(5)
             ->get();
@@ -75,6 +79,7 @@ class KnowledgeBaseController extends Controller
         if ($query) {
             $results = KnowledgeArticle::with('category')
                 ->where('status', 'published')
+                ->where('visibility', 'public')
                 ->where(function ($q) use ($query) {
                     $q->where('title', 'like', "%{$query}%")
                         ->orWhere('content', 'like', "%{$query}%");

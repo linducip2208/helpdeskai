@@ -33,6 +33,8 @@ Tickets can originate from: **Web** (form), **Email** (piping), **Chat** (conver
 - **File attachments:** Upload files on ticket creation or replies
 - **Bulk operations:** Assign, close, or delete multiple tickets
 - **SLA tracking:** `sla_due_at` auto-calculated from SLA policies
+- **Snooze / follow-up:** per-ticket `snoozed_until` deadline, surfaced by `tickets:snooze` (every 5 minutes) with assignee notification; customer replies auto-wake the ticket
+- **Agent routing fields:** per-user `skills` (matched against ticket tags) and `max_open_tickets` capacity
 - **Inline status/priority colors:** Computed via model accessors
 
 ### How to Use
@@ -77,16 +79,21 @@ AI analyzes the emotional tone of each message:
 
 A visual indicator shows sentiment on the ticket view. Angry tickets are flagged for priority handling.
 
-#### d) Predictive SLA (`feature_key: ticket.predict`)
-AI estimates resolution time based on:
-- Historical resolution patterns for similar tickets
-- Current agent workload
-- Ticket complexity (length, attachments)
+#### d) Translation & Reply Rewrite (`feature_key: ticket.translate`, `ticket.rewrite`)
+- `POST /admin/tickets/{ticket}/ai-translate` — translate customer/agent text between Indonesian and English
+- `POST /admin/tickets/{ticket}/ai-rewrite` — rewrite an agent reply in professional / friendly / concise / empathetic tone
+- Both use the same provider registry, budgets, usage logging and graceful degradation as other AI features
 
-`sla_due_at` is set or adjusted accordingly.
+#### e) Grounded KB Answers (RAG, `knowledge.answer`)
+TF-IDF cosine retrieval over **published, public** articles, answer with citations, confidence score, low-confidence human-review escalation, and query feedback loop (`ai_queries`). Internal-only KB articles are excluded from retrieval.
 
-#### e) Knowledge Gap Detection (`feature_key: kb.gap`)
-AI analyzes clusters of resolved tickets to identify topics lacking knowledge base articles. Admin receives suggestions for new articles.
+#### f) QA Scoring (`qa`)
+`QaService` scores agent replies (opt-in via `ai.qa_enabled`), results in `qa_scores` + QA dashboard.
+
+> Note: predictive SLA (`ticket.predict`) and KB gap detection (`kb.gap`) are **not implemented** — they are on the roadmap, not claimed features.
+
+### Provider-Agnostic Registry
+Providers (OpenAI-compatible, Anthropic, Gemini) and models are stored in DB, keys encrypted at rest, with priority failover, retries/timeouts, budgets (`ai_budgets`), usage/cost logging and privacy gating (`ai.enabled`, content-processing policy).
 
 ### Cost Tracking
 Every AI call is logged in `ai_usage_logs` with:
@@ -177,6 +184,8 @@ Self-service knowledge base with articles, FAQs, categories, voting, and search.
 - **Related articles:** Category-based suggestions
 - **SEO:** Per-article meta title, description, keywords
 - **Author tracking:** Who wrote/edited
+- **Language:** per-article `language` (`en`/`id`) editable in admin
+- **Visibility:** `public` (portal, API, RAG, pSEO) or `internal` (staff only) — internal articles never leak to public KB/API/RAG/sitemap
 
 ### How to Use
 
@@ -234,6 +243,7 @@ API endpoint `GET /admin/analytics/chart-data` returns JSON for:
 - **Export:** CSV/XLSX (chunked, authorized) for tickets, agents, SLA, AI usage, CSAT and QA reports
 - **Import:** customers, tickets and KB articles with preview, column mapping, dry-run and import log
 - **Reports:** operational, executive, customer and AI coverage with filters + date ranges (`ReportService`)
+- **Daily digest:** `reports:digest` (daily 07:00) emails yesterday's KPIs (volume, backlog, SLA compliance, CSAT, AI usage) to active admins
 
 ---
 
@@ -299,7 +309,21 @@ Runs are logged in `automation_runs` (status, duration, error) with a recursion 
 
 **Admin URL:** `/admin/automation-rules`
 
-### b) SLA Policies
+### b) Assignment & Routing
+
+Auto-assignment runs on new tickets via `TicketAssignmentService`, strategy chosen by setting `assignment.strategy`:
+
+| Strategy | Behaviour |
+|---|---|
+| `manual` | No auto-assignment (default) |
+| `round_robin` | Rotate across active agents |
+| `least_load` | Pick active agent with fewest open tickets |
+| `ai` | Department-load aware AI strategy |
+| `skills` | Match ticket tags against agent `skills` (case-insensitive), respect `max_open_tickets` capacity, fall back to least-loaded available agent |
+
+Agent skills and capacity are edited in **Admin → Users → Edit**.
+
+### c) SLA Policies
 
 Define service level agreements per department and priority.
 
@@ -315,7 +339,7 @@ Define service level agreements per department and priority.
 
 **Admin URL:** `/admin/sla-policies`
 
-### c) Canned Responses
+### d) Canned Responses
 
 Pre-written reply templates organized by category.
 
@@ -327,7 +351,7 @@ Pre-written reply templates organized by category.
 
 **Admin URL:** `/admin/canned-responses`
 
-### d) Email Templates
+### e) Email Templates
 
 Customizable email notifications.
 
@@ -349,20 +373,33 @@ Customizable email notifications.
 Customers can create and reply to tickets via email without logging into the web portal.
 
 ### How It Works
-1. Configure mail server to pipe incoming email to Artisan command
-2. Laravel parses email (from, subject, body, attachments)
-3. New subject → creates new ticket
-4. Existing UID in subject → appends reply to ticket
-5. Attachments auto-extracted
+1. Email provider/script posts a normalized JSON payload to `POST /api/email/webhook` (or pipe it via CLI)
+2. `EmailPipingService` logs to `email_logs`, resolves/creates the customer, dedupes by Message-ID, sanitizes HTML
+3. New subject → creates ticket (`source=email`), routed to a department by recipient mailbox when mapped
+4. Existing `[TKT-UID]` in subject → appends reply to that ticket (spoof protection: only participants/staff)
+5. Bounce/spam/auto-reply loop protection; outbound replies are queued mail honoring settings
 
 ### Setup
 ```bash
-# Cpanel/WHM pipe to program:
-php /path/to/artisan email:parse
-
-# Or via webhook (Mailgun, SendGrid, Postmark):
-POST /api/email/webhook
+# CLI pipe (JSON payload via --file or STDIN):
+php artisan email:parse --file=inbound.json
 ```
+```env
+EMAIL_INBOUND_SECRET=change-me
+# JSON map: recipient mailbox => department name or id
+HELPDESK_INBOUND_MAILBOXES={"billing@example.com":"Billing","support@example.com":1}
+```
+```http
+POST /api/email/webhook
+X-Email-Webhook-Secret: change-me
+Content-Type: application/json
+
+{"from":"customer@example.com","to":"billing@example.com","subject":"Invoice","text":"..."}
+```
+> Limitation: inbound attachments are counted/logged but not yet stored as ticket attachments. Admin mailboxes map is configuration-driven (no UI editor yet).
+
+### ChatOps (Slack / Microsoft Teams)
+Set `SLACK_WEBHOOK_URL` and/or `TEAMS_WEBHOOK_URL` to mirror ticket events (created, assigned, status changed, replied) into team channels. Failures are logged and never block ticket operations.
 
 ---
 

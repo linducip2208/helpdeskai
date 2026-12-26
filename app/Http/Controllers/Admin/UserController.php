@@ -60,8 +60,11 @@ class UserController extends Controller
             'is_active' => 'boolean',
             'roles' => 'array',
             'roles.*' => 'exists:roles,id',
+            'skills' => 'nullable|string|max:500',
+            'max_open_tickets' => 'nullable|integer|min:1|max:999',
         ]);
 
+        $validated = $this->normalizeRoutingFields($validated);
         $roles = $validated['roles'] ?? [];
         unset($validated['roles']);
         $validated['password'] = Hash::make($validated['password']);
@@ -103,7 +106,11 @@ class UserController extends Controller
             'roles' => 'array',
             'roles.*' => 'exists:roles,id',
             'password' => 'nullable|string|min:8',
+            'skills' => 'nullable|string|max:500',
+            'max_open_tickets' => 'nullable|integer|min:1|max:999',
         ]);
+
+        $validated = $this->normalizeRoutingFields($validated);
 
         if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
@@ -121,6 +128,32 @@ class UserController extends Controller
         ActivityLogService::logCustom(auth()->id(), 'user_update', User::class, $user->id, $user->name);
 
         return redirect()->route('admin.users.index')->with('success', 'User updated.');
+    }
+
+    /**
+     * Normalize agent routing fields: comma/newline separated skills to a clean array
+     * and blank capacity to null (unlimited).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function normalizeRoutingFields(array $data): array
+    {
+        if (array_key_exists('skills', $data)) {
+            $data['skills'] = collect(preg_split('/[,;\r\n]+/', (string) $data['skills']))
+                ->map(fn ($skill) => mb_strtolower(trim($skill)))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        if (array_key_exists('max_open_tickets', $data)
+            && ($data['max_open_tickets'] === null || $data['max_open_tickets'] === '')) {
+            $data['max_open_tickets'] = null;
+        }
+
+        return $data;
     }
 
     /**

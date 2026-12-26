@@ -14,22 +14,22 @@ Current version: **1.0.0** (see `VERSION` and `config/helpdesk.php`; changelog i
 
 | Area | Highlights |
 |---|---|
-| Ticketing | Unique numbers, enforced state machine, reopen, assign/reassign, department transfer, internal notes (staff-only), public/customer replies, bulk actions, attachments (private storage, auth-checked downloads), tags, links, split, merge (history-preserving), watchers, custom fields |
+| Ticketing | Unique numbers, enforced state machine, reopen, assign/reassign, department transfer, internal notes (staff-only), public/customer replies, bulk actions, attachments (private storage, auth-checked downloads), tags, links, split, merge (history-preserving), watchers, custom fields, **snooze/follow-up**, **skill-based routing + agent capacity** |
 | Customer portal | Own tickets only (IDOR-tested), replies, attachments, CSAT, knowledge base search, notification preferences, live-update polling |
 | Agent workflow | Unified support inbox (8 queues + preview), My Work, command palette + shortcuts, canned responses + one-click macros, AI suggestions, customer 360, collision presence, workload dashboard |
 | SLA engine | Business-hours + holidays + timezones, pause on waiting, response & resolution targets, warnings, breach alerts, configurable escalation rules, scheduler-driven |
 | Automation | `IF conditions THEN actions` (14 actions, tag/sentiment/SLA conditions), recursion guard, execution runs log with duration + errors |
 | Email | Robust piping (Message-ID dedupe, threading, CC, bounce/spam/loop protection, HTML sanitization) + queued customer mails honoring settings |
 | Notifications | Event-driven database + queued web push (VAPID) + per-event channel preferences |
-| Knowledge base | Categories, articles, FAQs, drafts/review workflow, revisions, scheduled publishing, search + failed-search analytics, feedback, SEO, public sitemap |
-| AI copilot | Classification (+confidence/language), sentiment, suggested replies (draft-only), summaries, KB grounded answers with citations, similar tickets, QA scoring — graceful degradation, async jobs, privacy-gated |
+| Knowledge base | Categories, articles, FAQs, drafts/review workflow, revisions, scheduled publishing, search + failed-search analytics, feedback, SEO, public sitemap, **per-article language + public/internal visibility** |
+| AI copilot | Classification (+confidence/language), sentiment, suggested replies (draft-only), summaries, KB grounded answers with citations, similar tickets, QA scoring, **translate & reply rewrite**, graceful degradation, async jobs, privacy-gated |
 | AI providers | OpenAI-compatible, Anthropic, Gemini (+ presets); encrypted keys, priority failover, budgets, timeouts/retries, usage & cost tracking, throttling |
-| Channels | Email, web, API, live chat, embeddable widget + WhatsApp Cloud API + Telegram Bot API (signed webhooks, queued outbound) |
+| Channels | Email (webhook `/api/email/webhook` + `email:parse` CLI, mailbox→department routing), web, API, live chat, embeddable widget + WhatsApp Cloud API + Telegram Bot API (signed webhooks, queued outbound), ChatOps mirror to Slack/Teams |
 | API | Sanctum **or** scoped API keys, `/api` + versioned `/api/v1`, idempotency keys, envelope `{success, data, message}`, auto-generated OpenAPI spec, rate limited |
 | Auth | Email/password, Google OAuth (config-gated), 2FA/TOTP + recovery codes, email verification, registration modes (open/closed/approval), session management |
 | Security | Granular RBAC (40+ permissions), permission-filtered sidebar, impersonation rank rules, throttled endpoints, security headers, sanitized errors, audit trail |
 | UI | Tabler local via npm/Vite (zero CDN, verified incl. static pSEO), dark mode, responsive, EN/ID (570+ keys), WIB timestamps, PWA offline-capable |
-| Ops | Database queue + dashboard, scheduler (SLA/reminders/autoclose/cleanup/backup/IndexNow/KB-publish), `/health` + `/ready`, system health page, `setup:check`, retention policies |
+| Ops | Database queue + dashboard, scheduler (SLA every 5 min, snooze wake-ups, reminders, autoclose, cleanup, backup, IndexNow, KB-publish, daily report digest), `/health` + `/ready`, system health page, `setup:check`, retention policies, Docker Compose |
 
 ---
 
@@ -100,14 +100,21 @@ Default seeded accounts (see `database/seeders/*`): admin, manager, agents, cust
 php artisan queue:work --tries=3 --backoff=30
 ```
 
-Scheduled: `sla:check` (every 5 minutes), `kb:publish` (hourly), `tickets:reminders` (08:00), `tickets:autoclose` (03:00), `maintenance:cleanup` (04:00), `db:backup` (02:00), `seo:indexnow` (02:45). Queued: web-push delivery, notifications.
+Scheduled: `sla:check` and `tickets:snooze` (every 5 minutes), `kb:publish` (hourly), `reports:digest` (07:00), `tickets:reminders` (08:00), `tickets:autoclose` (03:00), `maintenance:cleanup` (04:00), `db:backup` (02:00), `seo:indexnow` (02:45). Queued: web-push delivery, notifications.
+
+### Docker (optional)
+```bash
+cp .env.example .env   # set APP_KEY first: php artisan key:generate --show
+docker compose up -d --build
+```
+Services: `app` (port 8000), `queue`, `scheduler`, `mysql`. See `Dockerfile` / `compose.yaml`.
 
 ---
 
 ## Testing
 
 ```bash
-php artisan test            # 184 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email piping, SLA, reports, API keys, security
+php artisan test            # 195 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email piping, SLA, reports, API keys, security, inbox ops
 vendor/bin/pint --test      # code style (Laravel preset)
 npm run build               # frontend bundle must succeed
 ```

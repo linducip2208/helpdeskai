@@ -49,6 +49,28 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="language" class="form-label">Language</label>
+                                <select name="language" id="language" class="form-select">
+                                    @foreach(['id' => 'Indonesian', 'en' => 'English'] as $code => $label)
+                                    <option value="{{ $code }}" {{ old('language', $article->language ?? 'id') === $code ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="visibility" class="form-label">Visibility</label>
+                                <select name="visibility" id="visibility" class="form-select">
+                                    @foreach(['public' => 'Public (portal & API)', 'internal' => 'Internal (staff only)'] as $value => $label)
+                                    <option value="{{ $value }}" {{ old('visibility', $article->visibility ?? 'public') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
                     <div class="mb-3">
                         <label for="tags" class="form-label">Tags</label>
                         <input type="text" name="tags" id="tags" value="{{ old('tags', is_array($article->tags ?? null) ? implode(', ', $article->tags) : ($article->tags ?? '')) }}" placeholder="tag1, tag2, tag3" class="form-control">

@@ -50,6 +50,8 @@ class KnowledgeArticleController extends Controller
             'excerpt' => 'nullable|string|max:500',
             'tags' => 'nullable|string|max:500',
             'status' => 'nullable|string|in:draft,published,archived',
+            'language' => 'nullable|string|in:en,id',
+            'visibility' => 'nullable|string|in:public,internal',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'is_featured' => 'boolean',
@@ -58,6 +60,8 @@ class KnowledgeArticleController extends Controller
         $validated['slug'] = Str::slug($validated['title']);
         $validated['user_id'] = auth()->id();
         $validated['status'] = $validated['status'] ?? 'draft';
+        $validated['language'] = $validated['language'] ?? app()->getLocale();
+        $validated['visibility'] = $validated['visibility'] ?? 'public';
         $validated['tags'] = $this->parseTags($validated['tags'] ?? null);
         unset($validated['is_published']);
 
@@ -86,6 +90,8 @@ class KnowledgeArticleController extends Controller
             'excerpt' => 'nullable|string|max:500',
             'tags' => 'nullable|string|max:500',
             'status' => 'nullable|string|in:draft,published,archived',
+            'language' => 'nullable|string|in:en,id',
+            'visibility' => 'nullable|string|in:public,internal',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
             'is_featured' => 'boolean',
@@ -93,6 +99,8 @@ class KnowledgeArticleController extends Controller
 
         $validated['slug'] = Str::slug($validated['title']);
         $validated['status'] = $validated['status'] ?? $article->status;
+        $validated['language'] = $validated['language'] ?? $article->language;
+        $validated['visibility'] = $validated['visibility'] ?? $article->visibility;
         $validated['tags'] = $this->parseTags($validated['tags'] ?? null);
         unset($validated['is_published']);
 

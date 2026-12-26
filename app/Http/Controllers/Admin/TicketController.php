@@ -20,6 +20,7 @@ use App\Services\TicketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -384,5 +385,37 @@ class TicketController extends Controller
         $this->ticketService->updateTicket($ticket, $validated, auth()->id());
 
         return back()->with('success', 'Priority updated.');
+    }
+
+    public function snooze(Request $request, Ticket $ticket): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'until' => ['nullable', 'date', 'after:now'],
+            'hours' => ['nullable', 'integer', 'min:1', 'max:720'],
+        ]);
+
+        if (empty($validated['until']) && empty($validated['hours'])) {
+            $message = 'Provide a snooze date (until) or hours.';
+
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $message, 'errors' => ['until' => [$message]]], 422)
+                : back()->withErrors(['until' => $message]);
+        }
+
+        $until = ! empty($validated['until'])
+            ? Carbon::parse($validated['until'])
+            : now()->addHours((int) $validated['hours']);
+
+        $this->ticketService->snoozeTicket($ticket, $until, auth()->id());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => ['snoozed_until' => $until->toIso8601String()],
+                'message' => 'Ticket snoozed.',
+            ]);
+        }
+
+        return back()->with('success', "Ticket snoozed until {$until->format('Y-m-d H:i')}.");
     }
 }

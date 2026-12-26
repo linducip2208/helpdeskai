@@ -23,7 +23,14 @@ return [
             'knowledge.answer' => 'Knowledge-Grounded Answers (RAG)',
             'chat.autoreply' => 'Auto Chat Reply',
             'kb.search' => 'AI Knowledge Search',
+            'ticket.translate' => 'AI Translation',
+            'ticket.rewrite' => 'AI Reply Rewrite',
         ],
+    ],
+
+    'inbound' => [
+        'secret' => env('EMAIL_INBOUND_SECRET'),
+        'mailboxes' => json_decode((string) env('HELPDESK_INBOUND_MAILBOXES', '[]'), true) ?: [],
     ],
 
     'chat' => [

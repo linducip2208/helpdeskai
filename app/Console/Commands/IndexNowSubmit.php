@@ -47,7 +47,7 @@ class IndexNowSubmit extends Command
         }
 
         if (Schema::hasTable('knowledge_articles')) {
-            foreach (KnowledgeArticle::where('status', 'published')->pluck('slug') as $slug) {
+            foreach (KnowledgeArticle::where('status', 'published')->where('visibility', 'public')->pluck('slug') as $slug) {
                 $urls[] = url('/knowledge-base/'.$slug);
             }
         }

@@ -104,14 +104,48 @@ class EmailPipingService
             'user_id' => $user->id,
             'subject' => substr($subject, 0, 255),
             'body' => $body,
-            'department_id' => $this->defaultDepartmentId(),
+            'department_id' => $this->resolveDepartmentId((string) ($rawEmail['to'] ?? '')),
             'priority' => 'medium',
             'source' => 'email',
         ]);
     }
 
-    private function defaultDepartmentId(): ?int
+    /**
+     * Route new inbound tickets by recipient mailbox. The map lives in
+     * config/helpdesk.php (`inbound.mailboxes`): email => department name or id.
+     */
+    private function resolveDepartmentId(string $to): ?int
     {
+        $mailboxes = (array) config('helpdesk.inbound.mailboxes', []);
+        $target = strtolower(trim($to));
+
+        if (preg_match('/<([^>]+)>/', $target, $matches)) {
+            $target = strtolower(trim($matches[1]));
+        }
+
+        foreach ($mailboxes as $address => $mapping) {
+            if (strtolower(trim((string) $address)) !== $target) {
+                continue;
+            }
+
+            if (is_numeric($mapping)) {
+                $id = Department::where('is_active', true)->whereKey((int) $mapping)->value('id');
+                if ($id) {
+                    return (int) $id;
+                }
+            }
+
+            $name = is_array($mapping) ? ($mapping['department'] ?? null) : $mapping;
+            if (is_string($name) && trim($name) !== '') {
+                $id = Department::where('is_active', true)
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($name))])
+                    ->value('id');
+                if ($id) {
+                    return (int) $id;
+                }
+            }
+        }
+
         return Department::where('is_active', true)->orderBy('id')->value('id');
     }
 }
