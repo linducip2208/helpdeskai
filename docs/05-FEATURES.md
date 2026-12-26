@@ -34,6 +34,8 @@ Tickets can originate from: **Web** (form), **Email** (piping), **Chat** (conver
 - **Bulk operations:** Assign, close, or delete multiple tickets
 - **SLA tracking:** `sla_due_at` auto-calculated from SLA policies
 - **Snooze / follow-up:** per-ticket `snoozed_until` deadline, surfaced by `tickets:snooze` (every 5 minutes) with assignee notification; customer replies auto-wake the ticket
+- **Kanban board:** `/admin/tickets/kanban` grouped by status with drag-and-drop status changes
+- **PDF ticket export:** `GET /admin/tickets/{ticket}/pdf` (DomPDF) with details, conversation, internal notes and attachment list
 - **Approval workflow:** agents request approval on a ticket (refund/exception) → approvers (permission `tickets.approve`, cannot approve own request) approve/reject with note → internal note + notifications + audit log
 - **Agent routing fields:** per-user `skills` (matched against ticket tags) and `max_open_tickets` capacity
 - **Inline status/priority colors:** Computed via model accessors
@@ -91,7 +93,13 @@ TF-IDF cosine retrieval over **published, public** articles, answer with citatio
 #### f) QA Scoring (`qa`)
 `QaService` scores agent replies (opt-in via `ai.qa_enabled`), results in `qa_scores` + QA dashboard.
 
-> Note: predictive SLA (`ticket.predict`) and KB gap detection (`kb.gap`) are **not implemented** — they are on the roadmap, not claimed features.
+#### g) Chat Auto-Reply (`chat.autoreply`)
+`AutoReplyConversation` job replies to customer chat messages with an AI assistant message (`sender_type: ai`), triggered only when `chat.autoreply` has an enabled feature config.
+
+#### h) AI Knowledge Search (`kb.search`)
+`KnowledgeRagService::aiSearch()` expands the query into keywords via `kb.search`, then ranks published public articles with TF-IDF cosine retrieval; falls back to plain retrieval when AI is unavailable.
+
+> Note: predictive SLA (`ticket.predict`) and KB gap detection (`kb.gap`) are **not implemented** - they are on the roadmap, not claimed features.
 
 ### Provider-Agnostic Registry
 Providers (OpenAI-compatible, Anthropic, Gemini) and models are stored in DB, keys encrypted at rest, with priority failover, retries/timeouts, budgets (`ai_budgets`), usage/cost logging and privacy gating (`ai.enabled`, content-processing policy).
@@ -122,15 +130,16 @@ Browser (Laravel Echo) ←→ Reverb Server ←→ Laravel App (Event Broadcasti
 ```
 
 ### Features
-- **Real-time messaging:** < 100ms delivery via WebSocket
-- **Guest chat:** Unauthenticated users can start chat (converts to ticket on auth)
-- **Agent assignment:** Auto or manual assignment
-- **Typing indicators:** Real-time "user is typing..." display
-- **File sharing:** Images, documents via message `type: file`
-- **Chat history:** Persistent, searchable
-- **Unread badges:** Red badge on conversations with unread messages
-- **System messages:** `type: system` for join/leave/assign events
-- **Chat → ticket conversion:** One-click create ticket from conversation
+- **Real-time messaging:** private Reverb channel `conversation.{id}` broadcasts new messages (`ConversationMessageSent`) and typing indicators (`ConversationTyping`); clients fall back gracefully when Reverb is not configured
+- **Guest chat:** public `/chat` page creates a session-scoped guest customer + conversation (polling `/chat/messages`), staff reply from admin Conversations
+- **File sharing:** authenticated chat participants can attach files (images, PDF, Office, txt/csv/zip, max 5 MB, private storage, auth-checked download)
+- **Typing indicators:** input events POST to `/conversations/{id}/typing` or `/admin/conversations/{id}/typing` and broadcast to the private channel
+- **Chat history:** persistent, ordered messages with system events (`type: system`) and AI replies (`sender_type: ai`)
+- **Unread tracking:** `read_at` marked when the other party opens the conversation; unread counters shown in admin/user conversation lists
+- **Chat → ticket conversion:** admin button `POST /admin/conversations/{id}/convert` creates a `source=chat` ticket with the full transcript and records `converted_ticket_id` (one-time)
+- **AI auto-reply:** when `chat.autoreply` is configured and enabled, customer messages dispatch `AutoReplyConversation` which stores an AI reply (`sender_type: ai`)
+
+> Note: guest chat uses polling; authenticated chat uses Reverb WebSocket when `VITE_REVERB_*` is configured (otherwise forms still work via standard POST/redirect).
 
 ### How to Start
 
@@ -175,7 +184,8 @@ window.Echo = new Echo({
 Self-service knowledge base with articles, FAQs, categories, voting, and search.
 
 ### Features
-- **Articles:** Rich text content with `draft → published → archived` workflow
+- **Articles:** Markdown rich-text rendering (safe: raw HTML stripped, unsafe links blocked) with review/publish workflow
+- **AI-powered search:** `GET /knowledge-base/ai-search?q=...` uses `kb.search` to expand keywords then runs local TF-IDF retrieval (falls back to plain retrieval if AI unavailable); button on KB home page
 - **Categories:** Hierarchical (unlimited nesting via `parent_id`)
 - **FAQs:** Question/answer pairs per category
 - **Voting:** Helpful / Not helpful counters on each article
@@ -269,6 +279,7 @@ Role-based access control using Spatie Laravel Permission with 3 core roles.
 - **Active/inactive toggle:** Disable accounts without deleting
 - **Last active tracking:** `last_active_at` timestamp
 - **API keys:** Per-user API tokens for REST access
+- **Bulk email:** Admin → Users → Bulk Email (`GET/POST /admin/users/bulk-email`) queues `AdminBulkMail` to selected roles / all active users (chunked 100)
 
 ### Admin User Management
 | Method | URL | Description |
@@ -574,6 +585,9 @@ Public community board at `/feedback` (linked from the main nav):
 | Feedback Board | None (moderation needs `feedback.manage`) | Enabled |
 | SMS Channel | `SMS_GATEWAY_*`, `SMS_WEBHOOK_SECRET` | Requires setup |
 | Metrics endpoint | `METRICS_TOKEN` | Disabled without token |
+| Guest chat / AI auto-reply | `/chat` public; `chat.autoreply` AI feature configured | Guest chat enabled |
+| PDF export | DomPDF package | Enabled |
+| Bulk email | `manage_users` permission | Enabled |
 
 ---
 

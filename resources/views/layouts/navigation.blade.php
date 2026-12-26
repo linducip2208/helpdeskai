@@ -71,6 +71,9 @@
                         <a class="nav-link {{ request()->routeIs('knowledge-base.*') ? 'active' : '' }}" href="{{ route('knowledge-base.index') }}"><span class="nav-link-title">{{ __('Knowledge Base') }}</span></a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('chat.guest*') ? 'active' : '' }}" href="{{ route('chat.guest') }}"><span class="nav-link-title">{{ __('Live Chat') }}</span></a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('feedback.*') ? 'active' : '' }}" href="{{ route('feedback.index') }}"><span class="nav-link-title">{{ __('Feedback') }}</span></a>
                     </li>
                     <li class="nav-item">

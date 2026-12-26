@@ -5,7 +5,9 @@
             <p class="text-muted text-center mb-4">{{ __('Scan the QR code with your authenticator app, then enter the 6-digit code below to confirm.') }}</p>
 
             <div class="d-flex flex-column align-items-center gap-2 mb-4">
-                <img src="{{ $qrUrl }}" alt="{{ __('2FA QR Code') }}" class="rounded border" width="200" height="200">
+                <div class="rounded border bg-white p-2 d-inline-block">
+                    {!! $qrSvg !!}
+                </div>
                 <div class="text-muted small">{{ __('Or enter manually:') }}</div>
                 <code class="font-monospace user-select-all">{{ $secret }}</code>
             </div>

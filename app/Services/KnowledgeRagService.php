@@ -26,6 +26,44 @@ class KnowledgeRagService
     }
 
     /**
+     * AI-expanded KB search (`kb.search`): asks the model for extra keywords then runs local retrieval.
+     *
+     * @return array{keywords: array<int, string>, hits: array<int, array{article: KnowledgeArticle, score: float}>}
+     */
+    public function aiSearch(string $query, int $limit = 8, ?string $language = null): array
+    {
+        $keywords = [];
+
+        try {
+            $result = app(AiService::class)->dispatch('kb.search', [
+                ['role' => 'system', 'content' => 'Expand this support knowledge-base query into 3-6 short search keywords. Output ONLY compact JSON: {"keywords":["..."]}.'],
+                ['role' => 'user', 'content' => $query],
+            ], ['temperature' => 0]);
+
+            if (! empty($result['content'])) {
+                $parsed = $this->extractJson($result['content']);
+                if (is_array($parsed) && is_array($parsed['keywords'] ?? null)) {
+                    $keywords = array_values(array_filter(array_map(
+                        fn ($keyword) => mb_substr(trim((string) $keyword), 0, 60),
+                        $parsed['keywords']
+                    )));
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('AI KB search failed, falling back to local retrieval.', ['error' => $e->getMessage()]);
+        }
+
+        $expanded = trim($query.' '.implode(' ', array_slice($keywords, 0, 6)));
+        $hits = $this->retrieve($expanded, $limit, $language);
+
+        if ($hits === [] && $keywords !== []) {
+            $hits = $this->retrieve($query, $limit, $language);
+        }
+
+        return ['keywords' => $keywords, 'hits' => $hits];
+    }
+
+    /**
      * Answer a question grounded in retrieved articles.
      *
      * @return array{answer: ?string, confidence: ?float, sources: array<int, array{id: int, title: string, slug: string, score: float}>, error?: string}

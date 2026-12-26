@@ -31,7 +31,7 @@
 │  │  └─────────────────────────────────────────────────────┘    │  │
 │  │                         │                                    │  │
 │  │  ┌─────────────────────────────────────────────────────┐    │  │
-│  │  │              SERVICE LAYER (planned)                 │    │  │
+│  │  │              SERVICE LAYER (implemented)               │    │  │
 │  │  │  TicketService | AiService | SeoService             │    │  │
 │  │  │  AutomationService | AnalyticsService               │    │  │
 │  │  └─────────────────────────────────────────────────────┘    │  │
@@ -213,17 +213,12 @@ routes/
 
 ## Design Patterns Used
 
-### 1. Repository Pattern (planned for services)
-Data access is currently via Eloquent directly in controllers. Services layer will abstract business logic.
+### 1. Repository Pattern (not used)
+Data access is via Eloquent in controllers + dedicated service classes.
 
-### 2. Service Layer (planned)
+### 2. Service Layer (implemented)
 ```
-app/Services/
-├── TicketService.php       # Ticket creation, assignment, escalation
-├── AiService.php           # AI provider dispatcher, classification, suggestion
-├── AutomationService.php   # Rule evaluation and action execution
-├── AnalyticsService.php    # Dashboard metrics, chart data aggregation
-└── SeoService.php          # Meta tag generation, sitemap generation
+app/Services/                  # 45+ services (TicketService, AiService, ChatService, ...)
 ```
 
 ### 3. Adapter Pattern (AI Providers)

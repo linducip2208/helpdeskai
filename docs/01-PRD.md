@@ -308,17 +308,11 @@ Unlike SaaS tools that lock users into specific AI models and recurring fees, He
 - REST API structure
 
 **Not in MVP (Planned for Phase 2+):**
-- Frontend landing page (polished)
-- Admin dashboard UI (polished with charts)
-- Settings UI (full admin panel)
-- Kanban board UI
-- PDF ticket export
-- 2FA UI
-- Chatbot (AI auto-responder)
 - Multi-tenancy
-- SSO/SAML
+- SSO/SAML (enterprise) + LDAP/SCIM
 - Mobile app (Flutter)
 - Customer portal customization (whitelabel colors)
+- Kanban board was implemented in 1.4; 2FA, AI auto-responder, PDF export and Markdown rich text are now delivered
 
 ---
 
@@ -334,8 +328,7 @@ Unlike SaaS tools that lock users into specific AI models and recurring fees, He
 | laravel/sanctum | 4.x | API token auth |
 | laravel/tinker | 3.x | Interactive shell |
 | spatie/laravel-permission | 7.4+ | Roles & permissions |
-| barryvdh/laravel-dompdf | 3.x | PDF generation |
-| @tabler/core | 1.6+ | Tabler CSS/JS via npm (local Vite bundle, no CDN) |
+| barryvdh/laravel-dompdf | 3.x | PDF generation || @tabler/core | 1.6+ | Tabler CSS/JS via npm (local Vite bundle, no CDN) |
 | alpinejs | 3.x | Lightweight JS interactions in Blade views |
 | apexcharts | 7.x | Dashboard charts via npm |
 

@@ -1,5 +1,15 @@
 # 12 — Changelog
 
+## 1.4.0 (2026-12-26) - Round 5: chat suite, AI KB search, Kanban, PDF, bulk email, local QR
+
+- Live chat upgrade: guest chat page `/chat` (session-scoped guest customer + polling `/chat/messages`), realtime private-channel broadcasts (`ConversationMessageSent`, `ConversationTyping`), typing endpoints, file attachments (private storage + auth-checked download), system messages (`type/system`), unread/read tracking (`read_at`), chat→ticket conversion with full transcript (`/admin/conversations/{id}/convert`, `converted_ticket_id`).
+- AI: `chat.autoreply` job (`AutoReplyConversation`) replies to customer chat messages when configured; `kb.search` AI-expanded KB search (`GET /knowledge-base/ai-search` + AI Search button) with local TF-IDF fallback.
+- KB: articles now render safe Markdown (`Str::markdown`, raw HTML stripped, unsafe links blocked) + fixed public article view using `content` column.
+- Ticket tools: Kanban board (`/admin/tickets/kanban`, drag-drop status updates), DomPDF export (`GET /admin/tickets/{ticket}/pdf`), bulk email to selected roles/all active users (`AdminBulkMail`, `/admin/users/bulk-email`).
+- Security: 2FA TOTP QR now rendered locally as SVG via `bacon/bacon-qr-code` (removed `api.qrserver.com` dependency); `VERSION`/config aligned to `1.4.0`.
+- Docs sync: API endpoint index (24 v1 routes + email webhook, OpenAPI 41 paths), webhook events (12), permission matrix (41), 2FA security section, PRD roadmap, architecture, progress stats, release checklist.
+- Verified: 209 tests / 767 assertions ALL PASS, PHPStan level 2 = 0 errors, Pint clean, `composer audit` 0 advisories.
+
 ## 1.3.0 (2026-12-26) - Round 4: approvals, feedback board, SMS, metrics
 
 - Ticket approvals: `ticket_approvals` table + `ApprovalService`; endpoints `POST /admin/tickets/{ticket}/approvals` and `.../approvals/{approval}/decide`; approvers need `tickets.approve`, requester cannot decide own request; decision adds internal note + notifications + audit log.
@@ -160,7 +170,7 @@
 - Usage logging with cost estimation
 - 20 preset templates (`storage/app/ai-presets/*.json`)
 - Test connection functionality
-- Feature keys: `ticket.classify`, `ticket.suggest`, `ticket.sentiment`, `ticket.summarize`, `kb.suggest`, `chat.bot_reply`
+- Feature keys: `ticket.classify`, `ticket.suggest`, `ticket.sentiment`, `ticket.summarize`, `kb.search`, `chat.autoreply`
 
 #### Real-Time Live Chat
 - Laravel Reverb WebSocket integration
@@ -335,32 +345,24 @@
 
 ---
 
-## Planned for v1.1.0
+## Roadmap / Delivered after v1.0 (status per 1.4.0)
 
-### Frontend Polish
-- Complete admin dashboard UI with live charts
-- Kanban board view for tickets
-- Settings UI with form validation
-- User notification preferences
-- Rich text editor for knowledge base articles
+### Delivered
+- Kanban board view for tickets (1.4)
+- Rich text editor for KB articles -> Markdown rendering (1.4)
+- Email piping inbound (1.2/1.3) with `email:parse` + `/api/email/webhook`
+- Chatbot / AI auto-responder (`chat.autoreply`, 1.4)
+- 2FA TOTP + recovery codes with local QR (implemented, 1.4 local QR)
+- PDF ticket export (DomPDF, 1.4)
+- CSV/XLSX data export + imports (1.0+)
+- Bulk email to users (1.4)
+- User impersonation UI (1.0+)
+- Advanced ticket search + saved views + support inbox (1.0+)
+- PHPUnit feature suite (209 tests) + OpenAPI generator + SQLite & MySQL CI jobs
 
-### Features
-- Email piping (inbound email → ticket)
-- Chatbot auto-responder
-- 2FA (TOTP) implementation
-- PDF ticket export
-- CSV data export
-- Bulk email to users
-- User impersonation UI
-- Advanced ticket search with filters
-
-### Testing
-- Comprehensive test suite (target 80%+ coverage)
-- Browser tests with Laravel Dusk
-- API tests with full endpoint coverage
-
-### Performance
-- Redis cache driver support
-- Redis queue driver
-- Query optimization (eager loading N+1 fixes)
-- Response caching for public pages
+### Still open
+- Browser E2E tests (Laravel Dusk / Playwright) — no browser runtime in CI yet
+- Multi-tenancy / multi-brand, SSO/SAML/LDAP/SCIM, native mobile app, whitellabel portal colors
+- Predictive SLA (`ticket.predict`) and KB gap detection (`kb.gap`)
+- Redis cache/queue drivers & Horizon (optional; documented)
+- Response caching for public pages / deeper N+1 profiling

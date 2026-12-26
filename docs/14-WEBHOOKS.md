@@ -7,9 +7,17 @@
 | Event | Kapan dikirim |
 |---|---|
 | `ticket.created` | tiket baru dibuat |
+| `ticket.updated` | atribut tiket berubah (priority/department/subject/custom fields) |
 | `ticket.replied` | ada balasan (publik/internal) |
-| `ticket.status_changed` | status tiket berubah |
 | `ticket.assigned` | tiket di-assign ke agen |
+| `ticket.status_changed` | status tiket berubah |
+| `ticket.closed` | tiket ditutup |
+| `ticket.reopened` | tiket dibuka ulang |
+| `ticket.sla_warning` | SLA mendekati deadline (warning) |
+| `ticket.sla_breached` | SLA breached |
+| `customer.created` | customer baru dibuat (email/channel) |
+| `csat.created` | customer mengirim rating CSAT |
+| `ai.completed` | job AI selesai (dipakai sesuai event emitting) |
 | `webhook.test` | tombol "Send test" di admin (one-off, sinkron, tidak masuk antrean) |
 
 Hanya endpoint aktif (`is_active`) yang berlangganan event tersebut yang menerima delivery (`eventList()` = irisan `events` endpoint dengan `EVENTS` di atas).

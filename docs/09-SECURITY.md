@@ -314,26 +314,17 @@ HTTP Status: `429`
 
 ## 2FA Support
 
-### Architecture (Planned)
-- TOTP-based (Time-based One-Time Password)
-- Compatible with Google Authenticator, Authy, 1Password
-- Per-user opt-in
+TOTP 2FA is implemented (`Auth\TwoFactorController`, `TotpService`) with encrypted secret (`two_factor_secret`), confirmation timestamp (`two_factor_confirmed_at`), encrypted hashed recovery codes (`two_factor_recovery_codes`), per-user opt-in and backup-code login challenge.
 
-### Database Fields (users table)
-```
-two_factor_secret      — Encrypted TOTP secret
-two_factor_enabled     — Boolean toggle
-two_factor_recovery_codes — JSON array of hashed codes
-```
+QR code is rendered **locally** as SVG via `bacon/bacon-qr-code` (`TotpService::qrSvg()`), so the `otpauth://` secret never leaves the server (no external QR API).
 
 ### Flow
 ```
-1. User enables 2FA in profile settings
-2. QR code displayed (via qrserver.com API)
-3. User scans with authenticator app
-4. User verifies with one-time code
-5. Recovery codes generated and displayed (one-time view)
-6. Subsequent logins require TOTP code
+1. User opens 2FA setup in profile settings
+2. Local QR SVG displayed (+ manual secret fallback)
+3. User scans with authenticator app, verifies 6-digit code
+4. Recovery codes generated (encrypted, shown once)
+5. Subsequent logins require TOTP code or recovery code
 ```
 
 ---

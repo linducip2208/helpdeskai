@@ -26,6 +26,7 @@ class ConversationMessage extends Model
         'user_id',
         'body',
         'type',
+        'sender_type',
         'metadata',
         'read_at',
     ];

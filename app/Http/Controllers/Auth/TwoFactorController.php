@@ -34,7 +34,7 @@ class TwoFactorController extends Controller
 
         return view('auth.two-factor.setup', [
             'secret' => $secret,
-            'qrUrl' => $this->totp->qrUrl($otpauth),
+            'qrSvg' => $this->totp->qrSvg($otpauth),
             'otpauth' => $otpauth,
         ]);
     }

@@ -29,6 +29,8 @@ class Conversation extends Model
         'user_id',
         'assigned_to',
         'status',
+        'subject',
+        'converted_ticket_id',
         'last_message_at',
     ];
 
@@ -57,5 +59,10 @@ class Conversation extends Model
     public function lastMessage(): HasOne
     {
         return $this->hasOne(ConversationMessage::class)->latestOfMany();
+    }
+
+    public function convertedTicket(): BelongsTo
+    {
+        return $this->belongsTo(Ticket::class, 'converted_ticket_id');
     }
 }

@@ -423,10 +423,13 @@ curl -X GET "https://yourdomain.com/api/analytics/summary?from=2026-09-01&to=202
 
 ---
 
-## Full Endpoint Index (aktual, 22 route)
+## Full Endpoint Index (aktual, 24 route `/api/v1` + mirror `/api`)
+
+> Semua route tersedia di `/api/...` dan `/api/v1/...` (mirror). `public/openapi.json` (41 paths) digenerate dengan `php artisan openapi:generate`.
 
 | Method | URL | Auth |
 |---|---|---|
+| POST | `/api/email/webhook` | publik + header `X-Email-Webhook-Secret` |
 | POST | `/api/login` | publik (throttle login) |
 | POST | `/api/logout` | `api.auth` |
 | GET | `/api/me` | `api.auth` |
@@ -435,10 +438,10 @@ curl -X GET "https://yourdomain.com/api/analytics/summary?from=2026-09-01&to=202
 | GET | `/api/tickets/{ticket}` | `api.auth` (owner/assignee/staff) |
 | PUT/PATCH | `/api/tickets/{ticket}` | `api.auth` |
 | DELETE | `/api/tickets/{ticket}` | `api.auth` + admin/manager |
-| GET | `/api/knowledge` | `api.auth` |
-| GET | `/api/knowledge/{article}` | `api.auth` |
-| GET | `/api/knowledge/category/{category}` | `api.auth` (⚠️ action belum ada) |
-| GET | `/api/knowledge/search` | `api.auth` (⚠️ action belum ada) |
+| GET | `/api/knowledge` | `api.auth` (published + public only) |
+| GET | `/api/knowledge/{article}` | `api.auth` (published + public, or staff) |
+| GET | `/api/knowledge/category/{category}` | `api.auth` |
+| GET | `/api/knowledge/search` | `api.auth` |
 | GET | `/api/conversations` | `api.auth` |
 | GET | `/api/conversations/{conversation}` | `api.auth` |
 | POST | `/api/conversations` | `api.auth` + idempotency |
@@ -449,3 +452,4 @@ curl -X GET "https://yourdomain.com/api/analytics/summary?from=2026-09-01&to=202
 | GET | `/api/analytics/summary` | `api.auth` |
 | GET | `/api/analytics/tickets-by-status` | `api.auth` |
 | GET | `/api/users` | `api.auth` + admin/manager |
+| GET | `/api/users/{user}` | `api.auth` + admin/manager |

@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "HelpDesk AI API",
-        "version": "1.1.0",
+        "version": "1.4.0",
         "description": "Auto-generated from routes/api.php and routes/api_v1.php. Auth: Sanctum Bearer token or scoped API key (X-API-Key / Bearer). Envelope: {success, data, message}."
     },
     "servers": [

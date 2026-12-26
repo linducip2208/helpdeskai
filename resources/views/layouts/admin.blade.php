@@ -376,5 +376,6 @@ function adminNotifBell() {
     }
 </script>
 @include('components.command-palette')
+@stack('scripts')
 </body>
 </html>

@@ -1,8 +1,9 @@
 # 13 — Access Matrix (Role × Aksi)
 
-> Sumber kebenaran: `database/seeders/RolesAndPermissionsSeeder.php` (32 permission, 5 role).
+> Sumber kebenaran: `database/seeders/RolesAndPermissionsSeeder.php` (41 permission, 5 role).
 > Dokumen ini adalah cerminan seeder tersebut — bila seeder berubah, perbarui tabel ini.
-> Terakhir disinkronkan: 2026-10-06.
+> Terakhir disinkronkan: 2026-12-26.
+> Permission tambahan Round 3–4: `tickets.approve`, `feedback.manage` (super-admin, admin, manager); permission granular lain (`incidents.manage`, `problems.manage`, `teams.manage`, `organizations.manage`, `imports.manage`, `tags.manage`, `macros.manage`) dipegang super-admin/admin/manager sesuai seeder.
 
 ## Legenda
 

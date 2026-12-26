@@ -42,19 +42,19 @@
 - [x] Encrypted API key storage
 - [x] Usage logging with cost tracking
 
-## Stats
+## Stats (per 2026-12-26, v1.4.0)
 | Metric | Count |
 |--------|-------|
-| Routes | 178 (web + API) |
-| DB Tables | 30 |
-| Models | 26 |
-| Controllers | 45 |
-| Services | 5 + 3 adapters |
-| Blade Views | 56 |
-| Seeders | 12 |
-| Docs | 15 files (~6,200 lines) |
+| Routes | 413 (web + API) |
+| DB Tables | 68 migrations |
+| Models | 56 |
+| Controllers | 96 |
+| Services | 45 |
+| Blade Views | 184 |
+| Seeders | 16 |
+| Test files | 49 (209 tests) |
+| Docs | 15+ files |
 | AI Presets | 20 JSON templates |
-| Total files | ~155+ |
 
 ## Cara Jalan
 ```bash
@@ -83,5 +83,5 @@ php artisan serve
 
 ---
 
-**Last Updated:** 2026-05-04
-**Status:** COMPLETE — Backend + Frontend + Docs ready
+**Last Updated:** 2026-12-26
+**Status:** ACTIVE — v1.4.0 (docs synced; see `docs/12-CHANGELOG.md` and `README.md` for current features)

@@ -15,19 +15,20 @@ Current version: **1.0.0** (see `VERSION` and `config/helpdesk.php`; changelog i
 | Area | Highlights |
 |---|---|
 | Ticketing | Unique numbers, enforced state machine, reopen, assign/reassign, department transfer, internal notes (staff-only), public/customer replies, bulk actions, attachments (private storage, auth-checked downloads), tags, links, split, merge (history-preserving), watchers, custom fields, **snooze/follow-up**, **skill-based routing + agent capacity**, **ticket approvals (request/approve/reject)** |
-| Customer portal | Own tickets only (IDOR-tested), replies, attachments, CSAT, knowledge base search, notification preferences, live-update polling |
-| Agent workflow | Unified support inbox (8 queues + preview), My Work, command palette + shortcuts, canned responses + one-click macros, AI suggestions, customer 360, collision presence, workload dashboard |
+| Customer portal | Own tickets only (IDOR-tested), replies, attachments, CSAT, knowledge base search, notification preferences, live-update polling, **guest live chat `/chat` with file sharing, typing indicators (Reverb), chat→ticket conversion** |
+| Agent workflow | Unified support inbox (8 queues + preview), My Work, command palette + shortcuts, canned responses + one-click macros, AI suggestions, customer 360, collision presence, workload dashboard, **Kanban board (drag-drop status), PDF ticket export** |
 | SLA engine | Business-hours + holidays + timezones, pause on waiting, response & resolution targets, warnings, breach alerts, configurable escalation rules, scheduler-driven |
 | Automation | `IF conditions THEN actions` (14 actions, tag/sentiment/SLA conditions), recursion guard, execution runs log with duration + errors |
 | Email | Robust piping (Message-ID dedupe, threading, CC, bounce/spam/loop protection, HTML sanitization) + queued customer mails honoring settings |
 | Notifications | Event-driven database + queued web push (VAPID) + per-event channel preferences |
-| Knowledge base | Categories, articles, FAQs, drafts/review workflow, revisions, scheduled publishing, search + failed-search analytics, feedback, SEO, public sitemap, **per-article language + public/internal visibility** |
+| Knowledge base | Categories, articles (safe **Markdown rendering**), FAQs, drafts/review workflow, revisions, scheduled publishing, search + failed-search analytics + **AI search (`kb.search`)**, feedback, SEO, public sitemap, **per-article language + public/internal visibility** |
 | Feedback board | Public community board (`/feedback`) with status filters, upvotes (one per user), and admin moderation (status + pin + delete) |
-| AI copilot | Classification (+confidence/language), sentiment, suggested replies (draft-only), summaries, KB grounded answers with citations, similar tickets, QA scoring, **translate & reply rewrite**, graceful degradation, async jobs, privacy-gated |
+| AI copilot | Classification (+confidence/language), sentiment, suggested replies (draft-only), summaries, KB grounded answers with citations, similar tickets, QA scoring, **translate & reply rewrite**, **chat auto-reply**, graceful degradation, async jobs, privacy-gated |
 | AI providers | OpenAI-compatible, Anthropic, Gemini (+ presets); encrypted keys, priority failover, budgets, timeouts/retries, usage & cost tracking, throttling |
 | Channels | Email (webhook `/api/email/webhook` + `email:parse` CLI, mailbox→department routing), web, API, live chat, embeddable widget, WhatsApp Cloud API, Telegram Bot API, **SMS HTTP gateway** (`/webhooks/sms` signed, queued outbound), ChatOps mirror to Slack/Teams |
 | API | Sanctum **or** scoped API keys, `/api` + versioned `/api/v1`, idempotency keys, envelope `{success, data, message}`, auto-generated OpenAPI spec, rate limited |
-| Auth | Email/password, Google OAuth (config-gated), 2FA/TOTP + recovery codes, email verification, registration modes (open/closed/approval), session management |
+| Team tools | Bulk email to selected roles / all active users (queued, chunked), admin conversation inbox with guest chat + convert-to-ticket, feedback board moderation |
+| Auth | Email/password, Google OAuth (config-gated), 2FA/TOTP + recovery codes (**local QR generator**), email verification, registration modes (open/closed/approval), session management |
 | Security | Granular RBAC (40+ permissions), permission-filtered sidebar, impersonation rank rules, throttled endpoints, security headers, sanitized errors, audit trail |
 | UI | Tabler local via npm/Vite (zero CDN, verified incl. static pSEO), dark mode, responsive, EN/ID (570+ keys), WIB timestamps, PWA offline-capable |
 | Ops | Database queue + dashboard, scheduler (SLA every 5 min, snooze wake-ups, reminders, autoclose, cleanup, backup, IndexNow, KB-publish, daily report digest), `/health` + `/ready`, Prometheus `/metrics` (token-protected), system health page, `setup:check`, retention policies, Docker Compose |
@@ -118,7 +119,7 @@ Set `METRICS_TOKEN` and scrape `GET /metrics` with `Authorization: Bearer <token
 ## Testing
 
 ```bash
-php artisan test            # 200 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email/SMS piping, SLA, reports, API keys, security, inbox ops
+php artisan test            # 209 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email/SMS piping, SLA, reports, API keys, security, inbox ops, chat, approvals
 vendor/bin/pint --test      # code style (Laravel preset)
 npm run build               # frontend bundle must succeed
 ```

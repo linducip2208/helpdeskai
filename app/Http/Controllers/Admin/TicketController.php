@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\ActivityLogService;
 use App\Services\CustomFieldService;
 use App\Services\TicketService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TicketController extends Controller
@@ -385,6 +387,46 @@ class TicketController extends Controller
         $this->ticketService->updateTicket($ticket, $validated, auth()->id());
 
         return back()->with('success', 'Priority updated.');
+    }
+
+    public function kanban(Request $request): View
+    {
+        $columns = [
+            'open' => 'Open',
+            'in_progress' => 'In Progress',
+            'waiting' => 'Waiting',
+            'answered' => 'Answered',
+            'resolved' => 'Resolved',
+            'closed' => 'Closed',
+        ];
+
+        $tickets = Ticket::with(['user:id,name', 'assignedTo:id,name'])
+            ->when($request->assigned_to, fn ($q) => $q->where('assigned_to', $request->assigned_to))
+            ->latest('updated_at')
+            ->limit(400)
+            ->get();
+
+        $grouped = [];
+        foreach (array_keys($columns) as $status) {
+            $grouped[$status] = $tickets->filter(
+                fn (Ticket $ticket) => ($ticket->status instanceof \BackedEnum ? $ticket->status->value : (string) $ticket->status) === $status
+            )->values();
+        }
+
+        return view('admin.tickets.kanban', [
+            'columns' => $columns,
+            'grouped' => $grouped,
+        ]);
+    }
+
+    public function pdf(Ticket $ticket): Response
+    {
+        $ticket->load(['user', 'assignedTo', 'department', 'category', 'replies.user', 'attachments']);
+
+        $pdf = Pdf::loadView('admin.tickets.pdf', ['ticket' => $ticket])
+            ->setPaper('a4');
+
+        return $pdf->download('ticket-'.$ticket->uid.'.pdf');
     }
 
     public function snooze(Request $request, Ticket $ticket): RedirectResponse|JsonResponse

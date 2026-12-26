@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ApiKeyController;
 use App\Http\Controllers\Admin\AutomationRuleController;
 use App\Http\Controllers\Admin\AutomationRunController;
+use App\Http\Controllers\Admin\BulkEmailController;
 use App\Http\Controllers\Admin\CannedResponseController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChannelController;
@@ -59,6 +60,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ChannelWebhookController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\GuestChatController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KnowledgeBaseController;
@@ -83,6 +85,10 @@ Route::get('/metrics', MetricsController::class)->name('metrics');
 
 Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback.index');
 Route::get('/feedback/{post}', [FeedbackController::class, 'show'])->name('feedback.show');
+
+Route::get('/chat', [GuestChatController::class, 'index'])->name('chat.guest');
+Route::get('/chat/messages', [GuestChatController::class, 'messages'])->name('chat.guest.messages');
+Route::post('/chat/message', [GuestChatController::class, 'send'])->name('chat.guest.send')->middleware('throttle:30,1');
 Route::get('/support', [SupportController::class, 'index'])->name('support');
 Route::post('/ai-queries/{aiQuery}/feedback', [AiQueryFeedbackController::class, 'update'])
     ->middleware(['auth', 'verified', '2fa'])
@@ -100,6 +106,7 @@ Route::get('/services/{slug}', [ServicePageController::class, 'show'])->name('se
 Route::get('/knowledge-base', [KnowledgeBaseController::class, 'index'])->name('knowledge-base.index');
 Route::get('/knowledge-base/search', [KnowledgeBaseController::class, 'search'])->name('knowledge-base.search');
 Route::get('/knowledge-base/category/{slug}', [KnowledgeBaseController::class, 'category'])->name('knowledge-base.category');
+Route::get('/knowledge-base/ai-search', [KnowledgeBaseController::class, 'aiSearch'])->name('knowledge-base.ai-search')->middleware('throttle:30,1');
 Route::get('/knowledge-base/{slug}', [KnowledgeBaseController::class, 'show'])->name('knowledge-base.show');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
@@ -153,6 +160,8 @@ Route::middleware(['auth', 'verified', '2fa'])->name('user.')->group(function ()
     Route::post('/conversations', [UserConversationController::class, 'store'])->name('conversations.store');
     Route::post('/conversations/{conversation}/message', [UserConversationController::class, 'message'])->name('conversations.message');
     Route::post('/conversations/{conversation}/reply', [UserConversationController::class, 'message'])->name('conversations.reply');
+    Route::post('/conversations/{conversation}/typing', [UserConversationController::class, 'typing'])->name('conversations.typing');
+    Route::get('/conversations/{conversation}/messages/{message}/attachment', [UserConversationController::class, 'download'])->name('conversations.attachment');
 });
 
 Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('admin.')->group(function () {
@@ -161,6 +170,7 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::get('/my-work', [MyWorkController::class, 'index'])->name('my-work.index')->middleware('permission:tickets.view');
 
     Route::get('/tickets', [AdminTicketController::class, 'index'])->name('tickets.index')->middleware('permission:tickets.view');
+    Route::get('/tickets/kanban', [AdminTicketController::class, 'kanban'])->name('tickets.kanban')->middleware('permission:tickets.view');
     Route::get('/tickets/create', [AdminTicketController::class, 'create'])->name('tickets.create')->middleware('permission:tickets.create');
     Route::get('/tickets/fields', [AdminTicketController::class, 'customFields'])->name('tickets.fields')->middleware('permission:tickets.create');
     Route::post('/tickets', [AdminTicketController::class, 'store'])->name('tickets.store')->middleware('permission:tickets.create');
@@ -175,6 +185,7 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::patch('/tickets/{ticket}/update-status', [AdminTicketController::class, 'updateStatus'])->name('tickets.update-status')->middleware('permission:tickets.update');
     Route::patch('/tickets/{ticket}/update-priority', [AdminTicketController::class, 'updatePriority'])->name('tickets.update-priority')->middleware('permission:tickets.update');
     Route::post('/tickets/{ticket}/snooze', [AdminTicketController::class, 'snooze'])->name('tickets.snooze')->middleware('permission:tickets.update');
+    Route::get('/tickets/{ticket}/pdf', [AdminTicketController::class, 'pdf'])->name('tickets.pdf')->middleware('permission:tickets.view');
     Route::post('/tickets/{ticket}/approvals', [TicketApprovalController::class, 'store'])->name('tickets.approvals.store')->middleware('permission:tickets.update');
     Route::post('/tickets/{ticket}/approvals/{approval}/decide', [TicketApprovalController::class, 'decide'])->name('tickets.approvals.decide')->middleware('permission:tickets.approve');
     Route::post('/tickets/{ticket}/suggest', [AdminTicketController::class, 'suggest'])->name('tickets.suggest')->middleware('permission:ai.use');
@@ -198,6 +209,8 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::resource('departments', DepartmentController::class)->except(['show'])->middleware('permission:departments.manage');
     Route::resource('categories', CategoryController::class)->except(['show'])->middleware('permission:categories.manage');
     Route::resource('custom-fields', TicketCustomFieldController::class)->except(['show'])->middleware('permission:custom_fields.manage');
+    Route::get('/users/bulk-email', [BulkEmailController::class, 'index'])->name('users.bulk-email')->middleware('permission:manage_users');
+    Route::post('/users/bulk-email', [BulkEmailController::class, 'send'])->name('users.bulk-email.send')->middleware('permission:manage_users');
     Route::resource('users', UserController::class)->middleware('permission:manage_users');
     Route::post('/users/{user}/impersonate', [UserController::class, 'impersonate'])->name('users.impersonate')->middleware('permission:users.impersonate');
 
@@ -206,6 +219,9 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::post('/conversations', [AdminConversationController::class, 'store'])->name('conversations.store')->middleware('permission:tickets.view');
     Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('conversations.show')->middleware('permission:tickets.view');
     Route::post('/conversations/{conversation}/reply', [AdminConversationController::class, 'reply'])->name('conversations.reply')->middleware('permission:tickets.reply');
+    Route::post('/conversations/{conversation}/typing', [AdminConversationController::class, 'typing'])->name('conversations.typing')->middleware('permission:tickets.reply');
+    Route::post('/conversations/{conversation}/convert', [AdminConversationController::class, 'convert'])->name('conversations.convert')->middleware('permission:tickets.create');
+    Route::get('/conversations/{conversation}/messages/{message}/attachment', [AdminConversationController::class, 'download'])->name('conversations.attachment')->middleware('permission:tickets.view');
     Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('conversations.destroy')->middleware('permission:tickets.delete');
 
     Route::get('/support/inbox', [SupportInboxController::class, 'index'])->name('support.inbox')->middleware('permission:tickets.view');

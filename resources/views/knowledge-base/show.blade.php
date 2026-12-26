@@ -20,7 +20,9 @@
                         @endif
                     </div>
                     <div>
-                        {!! nl2br(e($article->body ?? '')) !!}
+                        <div class="kb-article-content">
+        {!! \Illuminate\Support\Str::markdown($article->content ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
+    </div>
                     </div>
 
                     @if(($article->tags ?? false))

@@ -5,12 +5,14 @@
 
     <div class="row justify-content-center mb-3">
         <div class="col-12 col-lg-8">
-            <form action="{{ route('knowledge-base.search') }}" method="GET">
+            <form action="{{ route('knowledge-base.search') }}" method="GET" id="kb-search-form">
                 <div class="input-group input-group-lg">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search the knowledge base..." class="form-control">
+                    <input type="text" name="q" id="kb-q" value="{{ request('q') }}" placeholder="Search the knowledge base..." class="form-control">
                     <button type="submit" class="btn btn-primary">Search</button>
+                    <button type="button" class="btn" id="kb-ai-search-btn">✨ AI Search</button>
                 </div>
             </form>
+            <div id="kb-ai-results" class="mt-3 d-none"></div>
         </div>
     </div>
 
@@ -65,4 +67,38 @@
         </div>
         @endforelse
     </div>
+
+    <script>
+    (function () {
+        const btn = document.getElementById('kb-ai-search-btn');
+        const input = document.getElementById('kb-q');
+        const box = document.getElementById('kb-ai-results');
+        if (!btn || !input || !box) return;
+        btn.addEventListener('click', async () => {
+            const q = (input.value || '').trim();
+            if (q.length < 2) return;
+            box.classList.remove('d-none');
+            box.innerHTML = '<div class="text-muted small">Searching with AI...</div>';
+            try {
+                const res = await fetch('{{ route('knowledge-base.ai-search') }}?q=' + encodeURIComponent(q), {headers: {'Accept': 'application/json'}});
+                const json = await res.json();
+                const articles = json?.data?.articles || [];
+                box.innerHTML = '';
+                const head = document.createElement('div');
+                head.className = 'text-muted small mb-2';
+                head.textContent = articles.length ? 'AI-ranked results:' : 'No relevant articles found.';
+                box.appendChild(head);
+                articles.forEach((article) => {
+                    const link = document.createElement('a');
+                    link.href = '/knowledge-base/' + encodeURIComponent(article.slug);
+                    link.className = 'd-block mb-1';
+                    link.textContent = article.title;
+                    box.appendChild(link);
+                });
+            } catch (e) {
+                box.innerHTML = '<div class="text-danger small">AI search failed.</div>';
+            }
+        });
+    })();
+    </script>
 </x-app-layout>

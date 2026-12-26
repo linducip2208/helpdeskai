@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 @section('title', 'Users')
 @section('page-actions')
+    <a href="{{ route('admin.users.bulk-email') }}" class="btn">
+        Bulk Email
+    </a>
     <button type="button" onclick="document.getElementById('create-modal').style.display='block'" class="btn btn-primary">
         Add User
     </button>

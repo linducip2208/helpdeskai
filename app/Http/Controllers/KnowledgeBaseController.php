@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\KbSearch;
 use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeCategory;
+use App\Services\KnowledgeRagService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -99,6 +101,35 @@ class KnowledgeBaseController extends Controller
         return view('knowledge-base.search', [
             'query' => $query,
             'results' => $results,
+        ]);
+    }
+
+    public function aiSearch(Request $request, KnowledgeRagService $rag): JsonResponse
+    {
+        $query = trim((string) $request->query('q', ''));
+
+        if (mb_strlen($query) < 2) {
+            return response()->json([
+                'success' => true,
+                'data' => ['articles' => [], 'keywords' => []],
+                'message' => 'Query too short.',
+            ]);
+        }
+
+        $language = in_array($request->query('language'), ['en', 'id'], true) ? (string) $request->query('language') : null;
+        $result = $rag->aiSearch($query, 8, $language);
+
+        $articles = collect($result['hits'])->map(fn ($hit) => [
+            'id' => $hit['article']->id,
+            'title' => $hit['article']->title,
+            'slug' => $hit['article']->slug,
+            'score' => $hit['score'],
+        ])->values();
+
+        return response()->json([
+            'success' => true,
+            'data' => ['articles' => $articles, 'keywords' => $result['keywords']],
+            'message' => 'AI search completed.',
         ]);
     }
 }

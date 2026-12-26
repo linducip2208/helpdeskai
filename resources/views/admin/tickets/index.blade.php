@@ -4,6 +4,9 @@
     <a href="{{ route('admin.export.tickets', request()->only(['search','status','priority','from','to'])) }}" class="btn">
         Export CSV
     </a>
+    <a href="{{ route('admin.tickets.kanban') }}" class="btn">
+        Kanban
+    </a>
     <a href="{{ route('admin.tickets.create') }}" class="btn btn-primary">
         New Ticket
     </a>
@@ -86,6 +89,7 @@
                         <td class="text-muted">{{ wib($ticket->created_at, 'd F Y', false) }}</td>
                         <td class="text-end">
                             <a href="{{ route('admin.tickets.show', $ticket) }}" class="btn btn-sm">View</a>
+                            <a href="{{ route('admin.tickets.pdf', $ticket) }}" class="btn btn-sm">PDF</a>
                             <a href="{{ route('admin.tickets.edit', $ticket) }}" class="btn btn-sm">Edit</a>
                             <form action="{{ route('admin.tickets.destroy', $ticket) }}" method="POST" class="d-inline">
                                 @csrf @method('DELETE')

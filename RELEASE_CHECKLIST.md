@@ -4,8 +4,8 @@
 
 ## 1. Version
 
-- [ ] `VERSION` berisi versi rilis (saat ini `1.0.0`)
-- [ ] `config/helpdesk.php` → `'version'` sama dengan isi `VERSION` (`1.0.0`)
+- [ ] `VERSION` berisi versi rilis (saat ini `1.4.0`) 
+- [ ] `config/helpdesk.php` → `'version'` sama dengan isi `VERSION` (`1.4.0`)
 - [ ] `docs/12-CHANGELOG.md` memiliki entri untuk versi ini
 - [ ] `/health` menampilkan versi yang benar (dibaca dari file `VERSION`)
 
@@ -40,7 +40,7 @@ php artisan db:seed --force
 ```
 
 - [ ] `migrate:fresh` sukses dari nol (MySQL 8.0+ DAN sqlite)
-- [ ] `db:seed` sukses: `RolesAndPermissionsSeeder` (5 role, 32 permission), akun demo admin/manager/agent/customer
+- [ ] `db:seed` sukses: `RolesAndPermissionsSeeder` (5 role, 41 permission), akun demo admin/manager/agent/customer
 - [ ] Tidak ada migrasi yang merusak data (cek `doctrine/dbal` bila ada rename/drop kolom)
 
 ## 5. Build

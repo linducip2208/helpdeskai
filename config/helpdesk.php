@@ -2,7 +2,7 @@
 
 return [
     'name' => env('HELPDESK_NAME', 'HelpDesk AI'),
-    'version' => '1.0.0',
+    'version' => '1.4.0',
 
     'ticket_prefix' => env('HELPDESK_TICKET_PREFIX', 'TKT'),
     'default_priority' => env('HELPDESK_DEFAULT_PRIORITY', 'medium'),

@@ -2,6 +2,11 @@
 
 namespace App\Services;
 
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
+
 class TotpService
 {
     private const PERIOD = 30;
@@ -55,12 +60,14 @@ class TotpService
         return "otpauth://totp/{$label}?{$params}";
     }
 
-    public function qrUrl(string $otpauth, int $size = 220): string
+    public function qrSvg(string $otpauth, int $size = 220): string
     {
-        return 'https://api.qrserver.com/v1/create-qr-code/?'.http_build_query([
-            'size' => "{$size}x{$size}",
-            'data' => $otpauth,
-        ]);
+        $renderer = new ImageRenderer(
+            new RendererStyle($size, 1),
+            new SvgImageBackEnd
+        );
+
+        return (new Writer($renderer))->writeString($otpauth);
     }
 
     public function generateRecoveryCodes(int $count = 8): array

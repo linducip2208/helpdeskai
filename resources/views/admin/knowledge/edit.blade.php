@@ -26,7 +26,7 @@
                         <textarea name="excerpt" id="excerpt" rows="2" class="form-control">{{ old('excerpt', $article->excerpt ?? '') }}</textarea>
                     </div>
                     <div class="mb-3">
-                        <label for="body" class="form-label">Content</label>
+                        <label for="body" class="form-label">Content (Markdown supported: **bold**, lists, [links](url), `code`)</label>
                         <textarea name="content" id="body" rows="10" class="form-control" required>{{ old('content', $article->content ?? '') }}</textarea>
                     </div>
                     <div class="row g-2">
