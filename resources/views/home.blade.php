@@ -4,332 +4,259 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ brand_name() }} - {{ __('AI-Powered Customer Support') }}</title>
-    <meta name="description" content="{{ \App\Models\Setting::get('site_description') ?: 'Streamline your customer service with intelligent ticket management, automated responses, and real-time AI assistance.' }}">
+    <title>{{ brand_name() }} — AI Customer Support Platform</title>
+    <meta name="description" content="{{ \App\Models\Setting::get('site_description') ?: 'Satu platform untuk ticketing, live chat, omnichannel support, AI copilot, SLA, automation, dan knowledge base. Self-hosted dan kendali AI di tangan Anda.' }}">
+    <meta name="theme-color" content="{{ brand_primary_color() }}">
     <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
     <script>
-        try {
-            document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('helpdeskai-theme') || 'light');
-        } catch (e) {}
+        try { document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('helpdeskai-theme') || 'light'); } catch (e) {}
     </script>
-    <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
+    <style>
+        :root { --tblr-primary: {{ brand_primary_color() }}; --hd-ink:#101828; --hd-muted:#667085; --hd-blue:#315efb; --hd-cyan:#28c6d8; --hd-line:#e8edf5; --hd-soft:#f5f8ff; }
+        html { scroll-behavior:smooth; scroll-padding-top:90px; }
+        body { color:var(--hd-ink); background:#fff; }
+        .hd-nav { position:sticky; top:0; z-index:100; background:rgba(255,255,255,.9); backdrop-filter:blur(16px); border-bottom:1px solid rgba(232,237,245,.9); }
+        .hd-nav .nav-link { color:#475467; font-weight:600; font-size:.9rem; }
+        .hd-brand { color:var(--hd-ink); font-weight:800; letter-spacing:-.04em; font-size:1.25rem; }
+        .hd-brand-mark { width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#315efb,#21bfd1);box-shadow:0 8px 20px #315efb35; }
+        .hd-hero { position:relative; overflow:hidden; padding:90px 0 76px; background:radial-gradient(ellipse at 80% 15%,#dce8ff 0,transparent 36%),radial-gradient(ellipse at 10% 90%,#e7fbff 0,transparent 34%),linear-gradient(180deg,#f8faff 0%,#fff 100%); }
+        .hd-eyebrow { display:inline-flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid #dce6ff;background:#fff;border-radius:99px;color:#3154c9;font-size:.78rem;font-weight:750;letter-spacing:.04em; }
+        .hd-dot { width:7px;height:7px;border-radius:50%;background:#22c58b;box-shadow:0 0 0 4px #22c58b20; }
+        .hd-hero h1 { max-width:720px;font-size:clamp(2.65rem,5vw,4.65rem);line-height:1.04;letter-spacing:-.065em;font-weight:850;margin:22px 0; }
+        .hd-gradient { background:linear-gradient(100deg,#315efb 10%,#12a8c7 90%);-webkit-background-clip:text;background-clip:text;color:transparent; }
+        .hd-lead { max-width:630px;color:#5d6b82;font-size:1.15rem;line-height:1.8; }
+        .hd-btn { border-radius:12px;padding:13px 19px;font-weight:750; }
+        .hd-btn-primary { color:#fff;background:linear-gradient(100deg,#315efb,#2378ee);border:0;box-shadow:0 12px 24px #315efb35; }
+        .hd-btn-primary:hover { color:#fff;transform:translateY(-1px);box-shadow:0 16px 30px #315efb45; }
+        .hd-btn-outline { border:1px solid #d7dfed;background:#fff;color:#24324a; }
+        .hd-proof { color:#758198;font-size:.84rem; }
+        .hd-window { position:relative;background:#fff;border:1px solid #e4eaf4;border-radius:20px;box-shadow:0 28px 80px #243b6820;overflow:hidden;transform:perspective(1200px) rotateY(-5deg) rotateX(2deg); }
+        .hd-window-top { height:45px;background:#fbfcff;border-bottom:1px solid #edf0f6;display:flex;align-items:center;padding:0 15px;gap:6px; }
+        .hd-window-top i { width:8px;height:8px;border-radius:50%;background:#d6ddeb; }
+        .hd-window-title { margin-left:10px;color:#8994a8;font-size:.7rem;font-weight:700; }
+        .hd-dashboard { display:grid;grid-template-columns:115px 1fr;min-height:330px; }
+        .hd-side { background:#17243c;padding:18px 12px;color:#aebbd0; }
+        .hd-side-brand { color:#fff;font-size:.75rem;font-weight:800;margin-bottom:23px; }
+        .hd-side-item { font-size:.62rem;padding:8px 9px;border-radius:7px;margin:3px 0; }
+        .hd-side-item.active { background:#315efb;color:#fff; }
+        .hd-main { padding:18px;background:#fbfcff;min-width:0; }
+        .hd-main h3 { font-size:1rem;font-weight:800;margin:0 0 3px; }
+        .hd-sub { color:#98a2b3;font-size:.62rem; }
+        .hd-stat-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0; }
+        .hd-stat { background:#fff;border:1px solid #edf0f5;border-radius:9px;padding:10px; }
+        .hd-stat small { color:#8a95a8;font-size:.56rem;display:block; }
+        .hd-stat strong { font-size:1.1rem;display:block;margin-top:4px; }
+        .hd-ticket { display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #edf0f5;border-radius:8px;padding:10px;margin-top:7px; }
+        .hd-avatar { width:25px;height:25px;border-radius:8px;background:#e5edff;color:#315efb;display:grid;place-items:center;font-size:.58rem;font-weight:800;flex:none; }
+        .hd-ticket-copy { min-width:0;flex:1; }
+        .hd-ticket-copy b { display:block;font-size:.62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+        .hd-ticket-copy small { color:#98a2b3;font-size:.54rem; }
+        .hd-pill { border-radius:99px;padding:4px 7px;font-size:.5rem;font-weight:800;white-space:nowrap;background:#e9f8f1;color:#159768; }
+        .hd-ai-float { position:absolute;right:-18px;bottom:27px;width:190px;background:#fff;border:1px solid #e4eaf4;border-radius:14px;padding:13px;box-shadow:0 18px 42px #243b6825; }
+        .hd-ai-float b { font-size:.72rem;display:block; }
+        .hd-ai-float p { color:#667085;font-size:.62rem;line-height:1.5;margin:7px 0 0; }
+        .hd-section { padding:84px 0; }
+        .hd-section-soft { background:#f7f9fd; }
+        .hd-kicker { color:#315efb;text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:850; }
+        .hd-heading { max-width:760px;margin:10px auto 14px;text-align:center;font-size:clamp(2rem,3.3vw,3rem);font-weight:850;letter-spacing:-.055em;line-height:1.12; }
+        .hd-section-lead { max-width:720px;margin:0 auto;text-align:center;color:var(--hd-muted);font-size:1.03rem;line-height:1.75; }
+        .hd-card { height:100%;padding:25px;border:1px solid var(--hd-line);border-radius:17px;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s; }
+        .hd-card:hover { transform:translateY(-4px);border-color:#cbd8ff;box-shadow:0 16px 38px #263b6810; }
+        .hd-icon { width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#edf2ff;color:#315efb;font-size:1.25rem;margin-bottom:18px; }
+        .hd-card h3 { font-size:1.05rem;font-weight:800;letter-spacing:-.02em; }
+        .hd-card p { color:#667085;font-size:.91rem;line-height:1.7;margin:0; }
+        .hd-feature-list { list-style:none;padding:0;margin:17px 0 0;display:grid;gap:9px; }
+        .hd-feature-list li { color:#536178;font-size:.87rem;display:flex;gap:9px;align-items:flex-start; }
+        .hd-check { color:#16a477;font-weight:900; }
+        .hd-channel { display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--hd-line);border-radius:13px;height:100%; }
+        .hd-channel-icon { width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f0f4ff;color:#315efb;font-weight:850; }
+        .hd-channel b { display:block;font-size:.9rem; }
+        .hd-channel small { color:#8490a3;font-size:.75rem; }
+        .hd-split { display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center; }
+        .hd-panel { background:#fff;border:1px solid #e5ebf4;border-radius:18px;padding:23px;box-shadow:0 18px 50px #243b6810; }
+        .hd-panel-row { display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eff2f7; }
+        .hd-panel-row:last-child { border:0; }
+        .hd-panel-row b { display:block;font-size:.83rem; }
+        .hd-panel-row small { color:#8a95a8;font-size:.73rem; }
+        .hd-tag { margin-left:auto;border-radius:99px;padding:5px 9px;font-size:.65rem;font-weight:800;background:#eaf8f2;color:#16865e; }
+        .hd-cta { padding:65px 28px;border-radius:24px;text-align:center;color:#fff;background:radial-gradient(circle at 80% 10%,#6588ff 0,transparent 35%),linear-gradient(115deg,#172d70,#2457d9 60%,#167eaf); }
+        .hd-cta h2 { font-size:clamp(2rem,3.5vw,3rem);font-weight:850;letter-spacing:-.05em; }
+        .hd-footer { background:#101b31;color:#c4cee0;padding:55px 0 25px; }
+        .hd-footer a { color:#c4cee0;text-decoration:none; }
+        .hd-footer a:hover { color:#fff; }
+        .hd-footer-title { color:#fff;font-weight:800;font-size:.83rem;margin-bottom:14px; }
+        @media(max-width:991px) { .hd-hero {padding:65px 0 55px}.hd-window {transform:none;margin:25px 10px 0}.hd-ai-float {right:-8px}.hd-split {grid-template-columns:1fr;gap:28px}.hd-section {padding:65px 0} }
+        @media(max-width:575px) { .hd-hero h1{font-size:2.65rem}.hd-dashboard{grid-template-columns:78px 1fr;min-height:280px}.hd-side{padding:13px 7px}.hd-side-item{font-size:.52rem;padding:7px 5px}.hd-main{padding:12px}.hd-stat-grid{gap:5px}.hd-stat{padding:7px}.hd-stat strong{font-size:.9rem}.hd-ticket{padding:7px;gap:6px}.hd-ticket-copy b{font-size:.55rem}.hd-ai-float{width:155px;right:-5px;bottom:12px}.hd-card{padding:21px}.hd-section{padding:55px 0} }
+    </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="app-shell app-shell-public d-flex flex-column min-vh-100">
-
-    <!-- Public Navbar -->
-    <header class="navbar navbar-expand-md d-print-none public-navbar" data-bs-theme="dark">
-        <div class="container-xl" x-data="{ open: false }">
-            <button class="navbar-toggler" type="button" @click="open = !open" aria-label="{{ __('Toggle navigation') }}">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
-                <a href="{{ url('/') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
-                    <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-                    <span class="fw-bold fs-3">{{ brand_name() }}</span>
-                </a>
-            </div>
-            <div class="navbar-nav flex-row order-md-last ms-auto">
-                <div class="nav-item d-flex align-items-center me-1">
-                    <button type="button" onclick="toggleTheme()" class="btn btn-ghost-light btn-icon" title="{{ __('Toggle dark mode') }}" aria-label="{{ __('Toggle dark mode') }}">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-                    </button>
-                </div>
+<body class="app-shell app-shell-public">
+<header class="hd-nav">
+    <nav class="container-xl navbar navbar-expand-lg py-3" aria-label="Main navigation">
+        <a class="navbar-brand hd-brand d-flex align-items-center gap-2" href="{{ url('/') }}">
+            <span class="hd-brand-mark" aria-hidden="true">✦</span><span>{{ brand_name() }}</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hdNav" aria-controls="hdNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="hdNav">
+            <ul class="navbar-nav mx-auto gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="#platform">Platform</a></li>
+                <li class="nav-item"><a class="nav-link" href="#ai">AI Copilot</a></li>
+                <li class="nav-item"><a class="nav-link" href="#channels">Channels</a></li>
+                <li class="nav-item"><a class="nav-link" href="#security">Security</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/knowledge-base') }}">Knowledge Base</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('/docs') }}">Docs</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                <button type="button" onclick="toggleTheme()" class="btn btn-icon btn-ghost-secondary" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
                 @auth
-                    <div class="nav-item d-flex align-items-center gap-2">
-                        <a href="{{ url('/dashboard') }}" class="btn btn-ghost-light">{{ __('Dashboard') }}</a>
-                        @if(auth()->user()->hasRole('admin'))
-                            <a href="{{ url('/admin') }}" class="btn btn-light">{{ __('Admin Panel') }}</a>
-                        @endif
-                    </div>
+                    <a href="{{ url('/dashboard') }}" class="btn btn-outline-primary hd-btn">Dashboard</a>
+                    @if(auth()->user()->hasRole('admin'))<a href="{{ url('/admin') }}" class="btn btn-primary hd-btn">Admin</a>@endif
                 @else
-                    <div class="nav-item d-flex align-items-center gap-2">
-                        <a href="{{ route('login') }}" class="btn btn-ghost-light">{{ __('Log in') }}</a>
-                        <a href="{{ route('register') }}" class="btn btn-light">{{ __('Sign up') }}</a>
-                    </div>
+                    <a href="{{ route('login') }}" class="btn btn-ghost-secondary fw-bold">Masuk</a>
+                    <a href="{{ url('/contact') }}" class="btn hd-btn hd-btn-primary">Hubungi Kami <span aria-hidden="true">→</span></a>
                 @endauth
             </div>
-            <div class="collapse navbar-collapse" :class="{ 'show': open }" id="navbar-menu">
-                <div class="d-flex flex-column flex-md-row flex-fill align-items-stretch align-items-md-center">
-                    <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link" href="#features"><span class="nav-link-title">{{ __('Features') }}</span></a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url('/services') }}"><span class="nav-link-title">{{ __('Services') }}</span></a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url('/blog') }}"><span class="nav-link-title">{{ __('Blog') }}</span></a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url('/knowledge-base') }}"><span class="nav-link-title">{{ __('Knowledge Base') }}</span></a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url('/docs') }}"><span class="nav-link-title">{{ __('Docs') }}</span></a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url('/contact') }}"><span class="nav-link-title">{{ __('Contact') }}</span></a></li>
-                    </ul>
+        </div>
+    </nav>
+</header>
+
+<main>
+<section class="hd-hero">
+    <div class="container-xl">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hd-eyebrow"><span class="hd-dot"></span> AI-POWERED CUSTOMER SUPPORT PLATFORM</div>
+                <h1>Customer support yang lebih <span class="hd-gradient">cepat, cerdas,</span> dan terkendali.</h1>
+                <p class="hd-lead">Satukan tiket, live chat, email, dan berbagai kanal pelanggan dalam satu workspace. Biarkan AI membantu tim Anda memahami masalah, menyusun jawaban, dan menjaga SLA.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ url('/contact') }}" class="btn hd-btn hd-btn-primary">Jadwalkan Demo <span aria-hidden="true">→</span></a>
+                    <a href="#platform" class="btn hd-btn hd-btn-outline">Jelajahi Platform</a>
+                </div>
+                <div class="d-flex flex-wrap gap-3 gap-md-4 mt-4 hd-proof">
+                    <span>✓ Self-hosted</span><span>✓ AI provider fleksibel</span><span>✓ Bahasa Indonesia & English</span>
                 </div>
             </div>
-        </div>
-    </header>
-
-    <!-- Hero Section -->
-    <section class="public-hero text-white" data-bs-theme="dark">
-        <div class="container-xl public-hero-grid">
-            <div class="public-hero-copy">
-                    <h1>{{ __('AI-Powered Customer Support') }}</h1>
-                    <p>
-                        {{ __('Streamline your customer service with intelligent ticket management, automated responses, and real-time AI assistance.') }}
-                        {{ __('Deliver faster, smarter support at scale.') }}
-                    </p>
-                    <div class="public-hero-actions">
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg">
-                            {{ __('Get Started Free') }}
-                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                        </a>
-                        <a href="#features" class="btn btn-ghost-light btn-lg">{{ __('View Features') }}</a>
-                    </div>
-            </div>
-            <div class="public-hero-visual">
-                <img src="{{ asset('images/helpdesk-hero.svg') }}"
-                     alt="{{ __('A preview of the HelpDesk AI inbox with customer conversations and an AI reply suggestion.') }}"
-                     width="760" height="640" fetchpriority="high">
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section id="features" class="py-5 public-features">
-        <div class="container-xl">
-            <div class="public-section-heading">
-                <h2 class="display-6 fw-bold mb-3">{{ __('Everything You Need') }}</h2>
-                <p class="text-muted fs-3">{{ __('Powerful tools to manage, automate, and optimize your customer support operations.') }}</p>
-            </div>
-            <div class="row row-cards public-feature-grid">
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="avatar avatar-lg bg-indigo-lt mb-3">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <div class="hd-window" aria-label="Illustration of the HelpDesk AI support dashboard">
+                        <div class="hd-window-top"><i></i><i></i><i></i><span class="hd-window-title">HELPDESK AI / SUPPORT WORKSPACE</span></div>
+                        <div class="hd-dashboard">
+                            <aside class="hd-side"><div class="hd-side-brand">✦ HelpDesk AI</div><div class="hd-side-item active">▦ Overview</div><div class="hd-side-item">▤ All tickets</div><div class="hd-side-item">◉ Conversations</div><div class="hd-side-item">▧ Knowledge</div><div class="hd-side-item">⌁ Automation</div><div class="hd-side-item">▥ Analytics</div></aside>
+                            <div class="hd-main">
+                                <h3>Support overview</h3><div class="hd-sub">Monitor your team's customer support</div>
+                                <div class="hd-stat-grid"><div class="hd-stat"><small>Open tickets</small><strong>128</strong></div><div class="hd-stat"><small>Resolved today</small><strong>46</strong></div><div class="hd-stat"><small>SLA achieved</small><strong>96%</strong></div></div>
+                                <div class="d-flex justify-content-between align-items-center"><b style="font-size:.7rem">Recent tickets</b><span class="hd-sub">View all →</span></div>
+                                <div class="hd-ticket"><span class="hd-avatar">AR</span><span class="hd-ticket-copy"><b>Unable to access my account</b><small>#TKT-A3B9X · Technical</small></span><span class="hd-pill">In progress</span></div>
+                                <div class="hd-ticket"><span class="hd-avatar" style="background:#fff0e7;color:#d97706">NS</span><span class="hd-ticket-copy"><b>Invoice payment confirmation</b><small>#TKT-C8D2K · Billing</small></span><span class="hd-pill" style="background:#fff5df;color:#b7791f">Waiting</span></div>
+                                <div class="hd-ticket"><span class="hd-avatar" style="background:#f2eaff;color:#8154c8">DK</span><span class="hd-ticket-copy"><b>Request product information</b><small>#TKT-F5M1P · General</small></span><span class="hd-pill">Open</span></div>
                             </div>
-                            <h3 class="card-title">{{ __('Ticket Management') }}</h3>
-                            <p class="text-muted">{{ __('Organize, prioritize, and resolve customer tickets efficiently with smart routing and automated workflows.') }}</p>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="avatar avatar-lg bg-violet-lt mb-3">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-                            </div>
-                            <h3 class="card-title">{{ __('AI Intelligence') }}</h3>
-                            <p class="text-muted">{{ __('Leverage AI-powered suggestions, auto-categorization, and smart reply drafts to boost agent productivity.') }}</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="avatar avatar-lg bg-green-lt mb-3">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                            </div>
-                            <h3 class="card-title">{{ __('Live Chat') }}</h3>
-                            <p class="text-muted">{{ __('Real-time chat with customers, seamless handoff from bot to human, and full conversation history.') }}</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="avatar avatar-lg bg-yellow-lt mb-3">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                            </div>
-                            <h3 class="card-title">{{ __('Analytics') }}</h3>
-                            <p class="text-muted">{{ __('Comprehensive dashboards and reports to track team performance, customer satisfaction, and SLA compliance.') }}</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="avatar avatar-lg bg-red-lt mb-3">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
-                            </div>
-                            <h3 class="card-title">{{ __('Multi-Language') }}</h3>
-                            <p class="text-muted">{{ __('Automatic translation for global support teams. Communicate with customers in their preferred language.') }}</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="avatar avatar-lg bg-cyan-lt mb-3">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                            </div>
-                            <h3 class="card-title">{{ __('Security') }}</h3>
-                            <p class="text-muted">{{ __('Enterprise-grade security with role-based access, audit logs, data encryption, and GDPR compliance built-in.') }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Tech Stack Section -->
-    <section class="py-5 public-tech">
-        <div class="container-xl">
-            <div class="text-center mb-4">
-                <h2 class="display-6 fw-bold mb-3">{{ __('Built With Modern Technology') }}</h2>
-                <p class="text-muted">{{ __('Powered by a robust stack designed for performance, scalability, and developer experience.') }}</p>
-            </div>
-            <div class="row row-cards justify-content-center">
-                <div class="col-6 col-md-3">
-                    <div class="card card-sm text-center"><div class="card-body"><div class="fw-bold text-primary fs-2">Laravel</div><div class="text-muted small">{{ __('Backend Framework') }}</div></div></div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card card-sm text-center"><div class="card-body"><div class="fw-bold text-primary fs-2">Tabler</div><div class="text-muted small">{{ __('UI Framework') }}</div></div></div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card card-sm text-center"><div class="card-body"><div class="fw-bold text-primary fs-2">MySQL</div><div class="text-muted small">{{ __('Database') }}</div></div></div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card card-sm text-center"><div class="card-body"><div class="fw-bold text-primary fs-2">AI/LLM</div><div class="text-muted small">{{ __('Intelligence Layer') }}</div></div></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Quick Links -->
-    <section class="py-5 public-resources">
-        <div class="container-xl">
-            <div class="text-center mb-4">
-                <h2 class="display-6 fw-bold">{{ __('Explore More') }}</h2>
-            </div>
-            <div class="row row-cards">
-                <div class="col-sm-6 col-lg-4">
-                    <a href="{{ url('/knowledge-base') }}" class="card card-link">
-                        <div class="card-body"><h3 class="card-title">{{ __('Knowledge Base') }}</h3><p class="text-muted mb-0">{{ __('Browse articles and guides') }}</p></div>
-                    </a>
-                </div>
-                <div class="col-sm-6 col-lg-4">
-                    <a href="{{ url('/blog') }}" class="card card-link">
-                        <div class="card-body"><h3 class="card-title">{{ __('Blog') }}</h3><p class="text-muted mb-0">{{ __('Latest news and updates') }}</p></div>
-                    </a>
-                </div>
-                <div class="col-sm-6 col-lg-4">
-                    <a href="{{ url('/services') }}" class="card card-link">
-                        <div class="card-body"><h3 class="card-title">{{ __('Services') }}</h3><p class="text-muted mb-0">{{ __('What we offer') }}</p></div>
-                    </a>
-                </div>
-                <div class="col-sm-6 col-lg-6">
-                    <a href="{{ url('/docs') }}" class="card card-link">
-                        <div class="card-body"><h3 class="card-title">{{ __('Docs') }}</h3><p class="text-muted mb-0">{{ __('Tutorial & demo access') }}</p></div>
-                    </a>
-                </div>
-                <div class="col-sm-6 col-lg-6">
-                    <a href="{{ url('/contact') }}" class="card card-link">
-                        <div class="card-body"><h3 class="card-title">{{ __('Contact') }}</h3><p class="text-muted mb-0">{{ __('Get in touch') }}</p></div>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="py-5 text-white public-cta" data-bs-theme="dark">
-        <div class="container-xl text-center">
-            <h2 class="display-6 fw-bold mb-3">{{ __('Ready to Transform Your Support?') }}</h2>
-            <p class="fs-3 mb-4">{{ __('Join thousands of teams using HelpDesk AI to deliver exceptional customer experiences.') }}</p>
-            <a href="{{ route('register') }}" class="btn btn-light btn-lg">
-                {{ __('Start Free Trial') }}
-                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </a>
-        </div>
-    </section>
-
-    <!-- Sell Source Code Popup (shown once per visitor via localStorage) -->
-    <div x-data="sellPopup()" x-init="maybeOpen()" x-cloak>
-        <div x-show="open" x-transition.opacity @keydown.escape.window="close()"
-             class="modal modal-blur fade" :class="{ 'show d-block': open }" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,.5);">
-            <div class="modal-dialog modal-dialog-centered" role="document" @click.outside="close()">
-                <div class="modal-content overflow-hidden">
-                    <button @click="close()" aria-label="{{ __('Close') }}" class="btn-close position-absolute top-0 end-0 m-3"></button>
-                    <div class="text-white text-center px-4 py-4" data-bs-theme="dark" style="background-color: var(--tblr-primary);">
-                        <h3 class="fw-bold mb-1">Source Code Dijual</h3>
-                        <p class="mb-0 small">HelpDesk AI — Laravel + Tabler + AI</p>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-center">
-                            Mau pakai source code <strong>HelpDesk AI</strong> ini untuk project Anda? Full source, semua fitur, plus dokumentasi. Bisa rebrand &amp; jual ulang.
-                        </p>
-                        <ul class="list-unstyled text-muted small">
-                            <li class="mb-1">✓ Laravel 13 + MySQL + Tabler UI</li>
-                            <li class="mb-1">✓ 24 preset AI provider (BYOK)</li>
-                            <li class="mb-1">✓ pSEO, 2FA, push notifications, license kit</li>
-                        </ul>
-                        <a href="https://wa.me/{{ '62'.ltrim(config('helpdesk.sales_contact', '081296052010'), '0') }}?text=Halo,%20saya%20tertarik%20beli%20source%20code%20HelpDesk%20AI%20dari%20website%20ini."
-                           target="_blank" rel="noopener" @click="close()"
-                           class="btn btn-success w-100">
-                            Chat WhatsApp {{ config('helpdesk.sales_contact', '081296052010') }}
-                        </a>
-                        <button type="button" @click="close()" class="btn btn-link btn-sm w-100 text-muted mt-2">
-                            Nanti saja
-                        </button>
-                    </div>
+                    <div class="hd-ai-float"><div class="d-flex align-items-center gap-2"><span class="hd-icon mb-0" style="width:27px;height:27px;font-size:.8rem">✦</span><b>AI Reply Suggestion</b></div><p>“Terima kasih sudah menghubungi kami. Saya bantu periksa kendala akun Anda...”</p><small class="text-success fw-bold">● Draft siap ditinjau agen</small></div>
                 </div>
             </div>
         </div>
     </div>
+</section>
 
-    <!-- Footer -->
-    <footer class="footer footer-transparent public-footer mt-auto">
-        <div class="container-xl">
-            <div class="row">
-                <div class="col-md-3 mb-3">
-                    <h4 class="subheader mb-2">{{ brand_name() }}</h4>
-                    <p class="text-muted small">{{ brand_tagline() ?: __('AI-powered customer support platform.') }}</p>
-                    @if(brand_footer_text() !== '')<p class="text-muted small mb-0">{{ brand_footer_text() }}</p>@endif
-                </div>
-                <div class="col-6 col-md-3 mb-3">
-                    <h4 class="subheader mb-2">{{ __('Product') }}</h4>
-                    <ul class="list-unstyled small">
-                        <li><a href="#features">{{ __('Features') }}</a></li>
-                        <li><a href="{{ url('/services') }}">{{ __('Services') }}</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-3 mb-3">
-                    <h4 class="subheader mb-2">{{ __('Resources') }}</h4>
-                    <ul class="list-unstyled small">
-                        <li><a href="{{ url('/knowledge-base') }}">{{ __('Knowledge Base') }}</a></li>
-                        <li><a href="{{ url('/blog') }}">{{ __('Blog') }}</a></li>
-                        <li><a href="{{ url('/docs') }}">{{ __('Docs') }}</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-3 mb-3">
-                    <h4 class="subheader mb-2">Company</h4>
-                    <ul class="list-unstyled small">
-                        <li><a href="{{ url('/contact') }}">Contact</a></li>
-                        <li><a href="{{ route('support') }}">Support &amp; Licensing</a></li>
-                    </ul>
-                </div>
+<section class="py-4 border-top border-bottom" style="border-color:#edf1f7!important">
+    <div class="container-xl">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3"><div class="fw-bold fs-3">360°</div><div class="text-muted small">Customer support workspace</div></div>
+            <div class="col-6 col-md-3"><div class="fw-bold fs-3">AI</div><div class="text-muted small">Copilot & intelligent automation</div></div>
+            <div class="col-6 col-md-3"><div class="fw-bold fs-3">Omnichannel</div><div class="text-muted small">Multi-channel conversations</div></div>
+            <div class="col-6 col-md-3"><div class="fw-bold fs-3">Self-hosted</div><div class="text-muted small">Your infrastructure, your data</div></div>
+        </div>
+    </div>
+</section>
+
+<section id="platform" class="hd-section">
+    <div class="container-xl">
+        <div class="text-center"><div class="hd-kicker">ONE CONNECTED PLATFORM</div><h2 class="hd-heading">Semua kebutuhan support, dalam satu sistem.</h2><p class="hd-section-lead">Kurangi aplikasi yang terpisah-pisah. Kelola perjalanan pelanggan dari pertanyaan pertama sampai masalah terselesaikan.</p></div>
+        <div class="row g-4 mt-4">
+            <div class="col-md-6 col-lg-4"><article class="hd-card"><div class="hd-icon">▤</div><h3>Advanced Ticket Management</h3><p>Kelola seluruh permintaan pelanggan dengan alur kerja yang terstruktur dan riwayat yang lengkap.</p><ul class="hd-feature-list"><li><span class="hd-check">✓</span> Assignment, department & skill-based routing</li><li><span class="hd-check">✓</span> Prioritas, tags, custom fields & attachments</li><li><span class="hd-check">✓</span> Merge, split, approval, snooze & Kanban</li><li><span class="hd-check">✓</span> Internal notes, watchers & PDF export</li></ul></article></div>
+            <div class="col-md-6 col-lg-4"><article class="hd-card"><div class="hd-icon">◉</div><h3>Live Chat & Customer Portal</h3><p>Berikan jalur komunikasi langsung dan transparan kepada pelanggan.</p><ul class="hd-feature-list"><li><span class="hd-check">✓</span> Guest live chat dan percakapan realtime</li><li><span class="hd-check">✓</span> Typing indicator, unread status & file sharing</li><li><span class="hd-check">✓</span> Konversi percakapan menjadi tiket</li><li><span class="hd-check">✓</span> Customer portal, CSAT & notification settings</li></ul></article></div>
+            <div class="col-md-6 col-lg-4"><article class="hd-card"><div class="hd-icon">⌁</div><h3>SLA & Escalation Engine</h3><p>Pastikan setiap permintaan ditangani sesuai target dan prioritas bisnis.</p><ul class="hd-feature-list"><li><span class="hd-check">✓</span> First response & resolution targets</li><li><span class="hd-check">✓</span> Business hours, holidays & timezone</li><li><span class="hd-check">✓</span> Pause saat menunggu pelanggan</li><li><span class="hd-check">✓</span> Warning, breach alert & escalation rules</li></ul></article></div>
+            <div class="col-md-6 col-lg-4"><article class="hd-card"><div class="hd-icon">⚙</div><h3>Workflow Automation</h3><p>Otomatiskan pekerjaan berulang dengan aturan yang dapat dikonfigurasi.</p><ul class="hd-feature-list"><li><span class="hd-check">✓</span> IF conditions → THEN actions</li><li><span class="hd-check">✓</span> Routing, assignment, tags & notifications</li><li><span class="hd-check">✓</span> Canned responses dan one-click macros</li><li><span class="hd-check">✓</span> Execution history, duration & error logs</li></ul></article></div>
+            <div class="col-md-6 col-lg-4"><article class="hd-card"><div class="hd-icon">▥</div><h3>Analytics & Reporting</h3><p>Pahami performa layanan dengan metrik operasional yang terukur.</p><ul class="hd-feature-list"><li><span class="hd-check">✓</span> Ticket volume, backlog & resolution trends</li><li><span class="hd-check">✓</span> Agent performance & department workload</li><li><span class="hd-check">✓</span> SLA compliance, CSAT & QA scores</li><li><span class="hd-check">✓</span> CSV/XLSX export dan daily digest</li></ul></article></div>
+            <div class="col-md-6 col-lg-4"><article class="hd-card"><div class="hd-icon">▧</div><h3>Knowledge Base & Self-Service</h3><p>Bantu pelanggan menemukan solusi tanpa harus selalu membuat tiket.</p><ul class="hd-feature-list"><li><span class="hd-check">✓</span> Artikel, FAQ & kategori bertingkat</li><li><span class="hd-check">✓</span> Draft, review, revisions & scheduled publish</li><li><span class="hd-check">✓</span> Public/internal visibility dan SEO</li><li><span class="hd-check">✓</span> AI search, feedback & failed-search analytics</li></ul></article></div>
+        </div>
+    </div>
+</section>
+
+<section id="ai" class="hd-section hd-section-soft">
+    <div class="container-xl">
+        <div class="hd-split">
+            <div><div class="hd-kicker">AI COPILOT</div><h2 class="display-5 fw-bolder mt-2 mb-3" style="letter-spacing:-.05em">AI yang membantu agen bekerja lebih cerdas.</h2><p class="text-muted fs-4">Bukan chatbot tempelan. AI terintegrasi ke alur ticketing, percakapan, dan knowledge base—dengan kontrol provider, biaya, dan kebijakan data.</p>
+                <ul class="hd-feature-list mt-4"><li><span class="hd-check">✓</span> <b>Auto classification:</b> kategori, departemen, dan prioritas.</li><li><span class="hd-check">✓</span> <b>Suggested replies:</b> draft jawaban berdasarkan konteks tiket dan knowledge base.</li><li><span class="hd-check">✓</span> <b>Sentiment analysis:</b> deteksi pelanggan frustrasi dan risiko eskalasi.</li><li><span class="hd-check">✓</span> <b>Knowledge RAG:</b> jawaban dengan referensi artikel dan confidence score.</li><li><span class="hd-check">✓</span> <b>Translate & rewrite:</b> ubah bahasa dan gaya jawaban.</li><li><span class="hd-check">✓</span> <b>Predictive SLA & KB gap:</b> prediksi penyelesaian dan temukan topik yang belum terdokumentasi.</li></ul>
             </div>
-            <div class="border-top pt-3 text-center text-muted small">
-                <p>&copy; {{ date('Y') }} {{ brand_name() }}. {{ __('All rights reserved.') }}</p>
-        @if(brand_footer_text() !== '')<p class="mb-0">{{ brand_footer_text() }}</p>@endif
+            <div class="hd-panel">
+                <div class="d-flex align-items-center justify-content-between mb-3"><div><div class="fw-bold">AI Provider Control</div><small class="text-muted">Choose your model and manage usage</small></div><span class="hd-tag">Configurable</span></div>
+                <div class="hd-panel-row"><span class="hd-icon mb-0">✦</span><div><b>OpenAI-compatible</b><small>Compatible APIs & model presets</small></div><span class="hd-tag">Available</span></div>
+                <div class="hd-panel-row"><span class="hd-icon mb-0">A</span><div><b>Anthropic</b><small>Provider adapter</small></div><span class="hd-tag">Available</span></div>
+                <div class="hd-panel-row"><span class="hd-icon mb-0">G</span><div><b>Google Gemini</b><small>Provider adapter</small></div><span class="hd-tag">Available</span></div>
+                <div class="hd-panel-row"><span class="hd-icon mb-0">⌁</span><div><b>Priority failover</b><small>Timeouts, retries & fallback</small></div><span class="hd-tag">Built in</span></div>
+                <div class="hd-panel-row"><span class="hd-icon mb-0">▥</span><div><b>Usage & cost tracking</b><small>Tokens, estimated cost & latency</small></div><span class="hd-tag">Built in</span></div>
+                <p class="text-muted small mt-3 mb-0">AI provider keys dienkripsi saat disimpan. Fitur AI dapat dikonfigurasi per kemampuan, termasuk budget dan kebijakan pemrosesan konten.</p>
             </div>
         </div>
-    </footer>
+    </div>
+</section>
 
-    <script>
-        function sellPopup() {
-            return {
-                open: false,
-                storageKey: 'sellPopupShown_v1',
-                maybeOpen() {
-                    try {
-                        if (localStorage.getItem(this.storageKey)) return;
-                    } catch (e) {}
-                    setTimeout(() => { this.open = true; }, 1500);
-                },
-                close() {
-                    this.open = false;
-                    try { localStorage.setItem(this.storageKey, '1'); } catch (e) {}
-                },
-            }
-        }
-    </script>
+<section id="channels" class="hd-section">
+    <div class="container-xl">
+        <div class="text-center"><div class="hd-kicker">OMNICHANNEL SUPPORT</div><h2 class="hd-heading">Temui pelanggan di kanal yang mereka gunakan.</h2><p class="hd-section-lead">Satukan pesan masuk ke dalam alur kerja support. Ketersediaan kanal mengikuti konfigurasi provider dan kredensial masing-masing.</p></div>
+        <div class="row g-3 mt-4">
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">✉</span><div><b>Email</b><small>Inbound & outbound piping</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">◉</span><div><b>Web & Widget</b><small>Website support</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">◌</span><div><b>Live Chat</b><small>Guest & authenticated</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">W</span><div><b>WhatsApp</b><small>Cloud API</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">➤</span><div><b>Telegram</b><small>Bot API</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">SMS</span><div><b>SMS</b><small>HTTP gateway</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">⌘</span><div><b>Slack</b><small>ChatOps notifications</small></div></div></div>
+            <div class="col-6 col-md-4 col-lg-3"><div class="hd-channel"><span class="hd-channel-icon">T</span><div><b>Microsoft Teams</b><small>ChatOps notifications</small></div></div></div>
+        </div>
+    </div>
+</section>
 
+<section id="security" class="hd-section hd-section-soft">
+    <div class="container-xl">
+        <div class="hd-split">
+            <div><div class="hd-kicker">CONTROL, SECURITY & OWNERSHIP</div><h2 class="display-5 fw-bolder mt-2 mb-3" style="letter-spacing:-.05em">Infrastruktur dan data tetap dalam kendali Anda.</h2><p class="text-muted fs-4">Deploy pada infrastruktur sendiri. Atur akses tim, integrasi, dan kebijakan AI sesuai kebutuhan organisasi.</p><a href="{{ url('/docs') }}" class="btn hd-btn hd-btn-outline mt-3">Baca dokumentasi →</a></div>
+            <div class="row g-3">
+                <div class="col-6"><div class="hd-card"><div class="hd-icon">⌑</div><h3>Granular RBAC</h3><p>Role dan permission untuk membatasi akses berdasarkan tanggung jawab.</p></div></div>
+                <div class="col-6"><div class="hd-card"><div class="hd-icon">▣</div><h3>2FA & Audit Log</h3><p>TOTP, recovery codes, session controls dan jejak aktivitas.</p></div></div>
+                <div class="col-6"><div class="hd-card"><div class="hd-icon">⌘</div><h3>Secure API</h3><p>Sanctum, scoped API keys, rate limits dan idempotency.</p></div></div>
+                <div class="col-6"><div class="hd-card"><div class="hd-icon">◈</div><h3>Self-hosted</h3><p>MySQL atau SQLite, private file storage dan backup terjadwal.</p></div></div>
+                <div class="col-6"><div class="hd-card"><div class="hd-icon">◐</div><h3>White-label</h3><p>Atur nama produk, logo, warna utama, tagline dan footer.</p></div></div>
+                <div class="col-6"><div class="hd-card"><div class="hd-icon">▤</div><h3>Operational Health</h3><p>Health checks, readiness, queue dashboard dan Prometheus metrics.</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="hd-section">
+    <div class="container-xl">
+        <div class="hd-cta">
+            <div class="hd-kicker" style="color:#b9d7ff">READY TO IMPROVE YOUR SUPPORT?</div>
+            <h2 class="mt-3 mb-3">Ubah percakapan menjadi pengalaman pelanggan yang lebih baik.</h2>
+            <p class="mx-auto mb-4" style="max-width:650px;color:#e1eaff">Lihat bagaimana HelpDesk AI dapat disesuaikan dengan proses layanan pelanggan dan infrastruktur bisnis Anda.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3"><a href="{{ url('/contact') }}" class="btn btn-light hd-btn">Konsultasi & Demo →</a><a href="{{ url('/knowledge-base') }}" class="btn btn-outline-light hd-btn">Jelajahi Knowledge Base</a></div>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer class="hd-footer">
+    <div class="container-xl">
+        <div class="row g-4">
+            <div class="col-lg-5"><a class="d-inline-flex align-items-center gap-2 text-white fw-bold fs-3 text-decoration-none" href="{{ url('/') }}"><span class="hd-brand-mark">✦</span>{{ brand_name() }}</a><p class="mt-3 mb-0 small" style="max-width:390px;color:#aab7cc">{{ brand_tagline() ?: 'AI-powered customer support platform untuk tim yang ingin bekerja lebih cepat, terukur, dan terkendali.' }}</p></div>
+            <div class="col-6 col-lg-2"><div class="hd-footer-title">Platform</div><ul class="list-unstyled small d-grid gap-2"><li><a href="#platform">Features</a></li><li><a href="#ai">AI Copilot</a></li><li><a href="#channels">Channels</a></li><li><a href="#security">Security</a></li></ul></div>
+            <div class="col-6 col-lg-2"><div class="hd-footer-title">Resources</div><ul class="list-unstyled small d-grid gap-2"><li><a href="{{ url('/knowledge-base') }}">Knowledge Base</a></li><li><a href="{{ url('/blog') }}">Blog</a></li><li><a href="{{ url('/docs') }}">Documentation</a></li><li><a href="{{ url('/feedback') }}">Feedback</a></li></ul></div>
+            <div class="col-6 col-lg-3"><div class="hd-footer-title">Contact</div><ul class="list-unstyled small d-grid gap-2"><li><a href="{{ url('/contact') }}">Contact & Demo</a></li><li><a href="{{ route('support') }}">Support & Licensing</a></li><li><a href="{{ route('login') }}">Sign in</a></li></ul></div>
+        </div>
+        <div class="border-top mt-4 pt-4 d-flex flex-wrap justify-content-between gap-2 small" style="border-color:#2b3850!important;color:#8e9bb1"><span>© {{ date('Y') }} {{ brand_name() }}. All rights reserved.</span><span>Built for modern customer support teams.</span></div>
+    </div>
+</footer>
 </body>
 </html>
