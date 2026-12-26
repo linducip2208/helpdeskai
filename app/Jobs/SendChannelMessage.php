@@ -37,9 +37,13 @@ class SendChannelMessage implements ShouldQueue
         $customer = $ticket->user;
         $text = "[{$ticket->uid}] {$ticket->subject}\n\n{$reply->body}";
 
-        foreach (['whatsapp', 'telegram'] as $channel) {
-            $recipient = $channel === 'telegram' ? $customer->telegram_id : $customer->whatsapp_id;
+        $recipients = [
+            'whatsapp' => $customer->whatsapp_id,
+            'telegram' => $customer->telegram_id,
+            'sms' => $customer->phone,
+        ];
 
+        foreach ($recipients as $channel => $recipient) {
             if (! $recipient) {
                 continue;
             }

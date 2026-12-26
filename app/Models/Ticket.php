@@ -158,6 +158,11 @@ class Ticket extends Model
         return $this->hasMany(Watcher::class);
     }
 
+    public function approvals(): HasMany
+    {
+        return $this->hasMany(TicketApproval::class);
+    }
+
     public function isOpen(): bool
     {
         return ! in_array($this->status, [TicketStatus::Resolved, TicketStatus::Closed]);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Channels\ChannelManager;
+use App\Services\Channels\SmsChannel;
 use App\Services\Channels\TelegramChannel;
 use App\Services\Channels\TicketData;
 use App\Services\Channels\WhatsAppChannel;
@@ -67,6 +68,32 @@ class ChannelWebhookController extends Controller
             }
             $manager->ingest(new TicketData(
                 channel: 'telegram',
+                senderId: $message['from'],
+                senderName: $message['name'],
+                senderContact: $message['from'],
+                subject: mb_substr($message['body'], 0, 120),
+                body: $message['body'],
+                externalMessageId: $message['message_id'],
+            ));
+            $count++;
+        }
+
+        return response()->json(['success' => true, 'data' => ['ingested' => $count], 'message' => 'OK']);
+    }
+
+    public function sms(Request $request, SmsChannel $channel, ChannelManager $manager): JsonResponse
+    {
+        if (! $channel->validSecret($request->header('X-SMS-Webhook-Secret'))) {
+            return response()->json(['success' => false, 'message' => 'Invalid secret.'], 403);
+        }
+
+        $count = 0;
+        foreach ($channel->parseWebhook($request->all()) as $message) {
+            if (trim($message['body']) === '') {
+                continue;
+            }
+            $manager->ingest(new TicketData(
+                channel: 'sms',
                 senderId: $message['from'],
                 senderName: $message['name'],
                 senderContact: $message['from'],

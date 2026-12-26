@@ -24,7 +24,7 @@
                 </tbody>
             </table></div>
             <div class="card-body">
-                <p class="text-muted small mb-0">{{ __('Credentials live in .env (WHATSAPP_* / TELEGRAM_*), never in the database. See deployment docs.') }}</p>
+                <p class="text-muted small mb-0">{{ __('Credentials live in .env (WHATSAPP_* / TELEGRAM_* / SMS_*), never in the database. See deployment docs.') }}</p>
             </div>
         </div>
     </div>
@@ -34,6 +34,7 @@
             <div class="card-body">
                 <div class="mb-2"><span class="text-muted small">WhatsApp verify + inbound</span><div class="font-monospace small text-break">{{ $webhookUrls['whatsapp'] ?? '' }}</div></div>
                 <div><span class="text-muted small">Telegram inbound</span><div class="font-monospace small text-break">{{ $webhookUrls['telegram'] ?? '' }}</div></div>
+                <div class="mt-2"><span class="text-muted small">SMS inbound</span><div class="font-monospace small text-break">{{ $webhookUrls['sms'] ?? '' }}</div></div>
             </div>
         </div>
         <div class="card">
@@ -47,6 +48,7 @@
                             <select name="channel" class="form-select">
                                 <option value="whatsapp">WhatsApp</option>
                                 <option value="telegram">Telegram</option>
+                                <option value="sms">SMS</option>
                             </select>
                         </div>
                         <div class="col-md-6">

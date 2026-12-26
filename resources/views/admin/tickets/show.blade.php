@@ -381,6 +381,49 @@
             </div>
         </div>
 
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3 class="card-title">Approvals</h3>
+            </div>
+            <div class="card-body">
+                @php
+                    $approvals = $ticket->approvals()->with(['requester:id,name', 'reviewer:id,name'])->latest()->get();
+                    $hasPendingApproval = $approvals->where('status', 'pending')->isNotEmpty();
+                @endphp
+                @forelse($approvals as $approval)
+                    <div class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-{{ $approval->status === 'approved' ? 'green' : ($approval->status === 'rejected' ? 'red' : 'yellow') }}-lt">{{ ucfirst($approval->status) }}</span>
+                            <span class="text-muted small">{{ $approval->requester?->name }}</span>
+                        </div>
+                        @if($approval->reason)<p class="small mb-1">{{ $approval->reason }}</p>@endif
+                        @if($approval->decision_note)<p class="small text-muted mb-1">Note: {{ $approval->decision_note }}</p>@endif
+                        @if($approval->status === 'pending' && auth()->user()->can('tickets.approve') && auth()->id() !== $approval->requested_by)
+                            <form action="{{ route('admin.tickets.approvals.decide', [$ticket, $approval]) }}" method="POST" class="mt-2">
+                                @csrf
+                                <input type="text" name="note" class="form-control form-control-sm mb-2" placeholder="Decision note (optional)" maxlength="1000">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" name="decision" value="approved" class="btn btn-sm btn-success">Approve</button>
+                                    <button type="submit" name="decision" value="rejected" class="btn btn-sm btn-danger">Reject</button>
+                                </div>
+                            </form>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-muted small">{{ __('No approval requests yet.') }}</p>
+                @endforelse
+
+                @unless($hasPendingApproval)
+                    <form action="{{ route('admin.tickets.approvals.store', $ticket ?? 0) }}" method="POST" class="mt-3">
+                        @csrf
+                        <label class="form-label" for="approval-reason">{{ __('Request approval (e.g. refund, exception)') }}</label>
+                        <textarea name="reason" id="approval-reason" rows="2" class="form-control form-control-sm" required maxlength="1000"></textarea>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">{{ __('Request approval') }}</button>
+                    </form>
+                @endunless
+            </div>
+        </div>
+
         @if($ticket->ai_classified_at || $ticket->ai_sentiment)
         <div class="card mb-3">
             <div class="card-header">

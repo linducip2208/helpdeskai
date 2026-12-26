@@ -57,9 +57,20 @@ return [
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
+    'sms' => [
+        'base_url' => env('SMS_GATEWAY_URL'),
+        'api_key' => env('SMS_GATEWAY_API_KEY'),
+        'from' => env('SMS_FROM'),
+        'webhook_secret' => env('SMS_WEBHOOK_SECRET'),
+    ],
+
     'chatops' => [
         'slack_webhook' => env('SLACK_WEBHOOK_URL'),
         'teams_webhook' => env('TEAMS_WEBHOOK_URL'),
+    ],
+
+    'metrics' => [
+        'token' => env('METRICS_TOKEN'),
     ],
 
 ];

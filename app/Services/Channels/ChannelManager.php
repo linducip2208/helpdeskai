@@ -19,6 +19,7 @@ class ChannelManager
         return [
             'whatsapp' => WhatsAppChannel::class,
             'telegram' => TelegramChannel::class,
+            'sms' => SmsChannel::class,
         ];
     }
 
@@ -44,7 +45,11 @@ class ChannelManager
 
     public function resolveUser(string $channel, string $senderId, string $name): User
     {
-        $column = $channel === 'telegram' ? 'telegram_id' : 'whatsapp_id';
+        $column = match ($channel) {
+            'telegram' => 'telegram_id',
+            'sms' => 'phone',
+            default => 'whatsapp_id',
+        };
 
         $user = User::where($column, $senderId)->first();
 
@@ -52,9 +57,11 @@ class ChannelManager
             return $user;
         }
 
+        $emailLocal = preg_replace('/[^a-z0-9._-]/i', '', $senderId) ?: 'user'.uniqid();
+
         $user = User::create([
             'name' => mb_substr($name !== '' ? $name : $senderId, 0, 255),
-            'email' => $senderId.'@'.$channel.'.local',
+            'email' => $emailLocal.'@'.$channel.'.local',
             'password' => bcrypt(str()->random(32)),
         ]);
 

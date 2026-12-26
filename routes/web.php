@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmailLogController;
 use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\IncidentController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\Admin\SupportInboxController;
 use App\Http\Controllers\Admin\SystemHealthController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\Admin\TicketApprovalController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\TicketCustomFieldController;
 use App\Http\Controllers\Admin\UserController;
@@ -56,10 +58,12 @@ use App\Http\Controllers\AiQueryFeedbackController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ChannelWebhookController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KnowledgeBaseController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgrammaticSeoController;
 use App\Http\Controllers\PushSubscriptionController;
@@ -75,6 +79,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/health', [HealthController::class, 'health'])->name('health');
 Route::get('/ready', [HealthController::class, 'ready'])->name('ready');
+Route::get('/metrics', MetricsController::class)->name('metrics');
+
+Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback.index');
+Route::get('/feedback/{post}', [FeedbackController::class, 'show'])->name('feedback.show');
 Route::get('/support', [SupportController::class, 'index'])->name('support');
 Route::post('/ai-queries/{aiQuery}/feedback', [AiQueryFeedbackController::class, 'update'])
     ->middleware(['auth', 'verified', '2fa'])
@@ -101,6 +109,7 @@ Route::post('/widget/tickets', [WidgetController::class, 'ticket'])->name('widge
 Route::get('/webhooks/whatsapp', [ChannelWebhookController::class, 'whatsappVerify']);
 Route::post('/webhooks/whatsapp', [ChannelWebhookController::class, 'whatsapp'])->middleware('throttle:60,1');
 Route::post('/webhooks/telegram', [ChannelWebhookController::class, 'telegram'])->middleware('throttle:60,1');
+Route::post('/webhooks/sms', [ChannelWebhookController::class, 'sms'])->middleware('throttle:60,1');
 
 Route::view('/docs', 'docs')->name('docs');
 
@@ -126,6 +135,8 @@ Route::middleware(['auth', 'verified', '2fa'])->group(function () {
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'subscribe'])->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'unsubscribe'])->name('push.unsubscribe');
     Route::post('/push/test', [PushSubscriptionController::class, 'test'])->name('push.test');
+    Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.store');
+    Route::post('/feedback/{post}/vote', [FeedbackController::class, 'vote'])->name('feedback.vote');
     Route::post('/impersonation/stop', [UserController::class, 'stopImpersonate'])->name('impersonation.stop');
 });
 
@@ -164,6 +175,8 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::patch('/tickets/{ticket}/update-status', [AdminTicketController::class, 'updateStatus'])->name('tickets.update-status')->middleware('permission:tickets.update');
     Route::patch('/tickets/{ticket}/update-priority', [AdminTicketController::class, 'updatePriority'])->name('tickets.update-priority')->middleware('permission:tickets.update');
     Route::post('/tickets/{ticket}/snooze', [AdminTicketController::class, 'snooze'])->name('tickets.snooze')->middleware('permission:tickets.update');
+    Route::post('/tickets/{ticket}/approvals', [TicketApprovalController::class, 'store'])->name('tickets.approvals.store')->middleware('permission:tickets.update');
+    Route::post('/tickets/{ticket}/approvals/{approval}/decide', [TicketApprovalController::class, 'decide'])->name('tickets.approvals.decide')->middleware('permission:tickets.approve');
     Route::post('/tickets/{ticket}/suggest', [AdminTicketController::class, 'suggest'])->name('tickets.suggest')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/ai-summary', [AiAssistantController::class, 'summarize'])->name('tickets.ai-summary')->middleware('permission:ai.use');
     Route::get('/tickets/{ticket}/ai-similar', [AiAssistantController::class, 'similar'])->name('tickets.ai-similar')->middleware('permission:ai.use');
@@ -268,6 +281,9 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update')->middleware('permission:settings.manage');
 
     Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index')->middleware('permission:audit.view');
+    Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index')->middleware('permission:feedback.manage');
+    Route::put('/feedback/{post}', [AdminFeedbackController::class, 'update'])->name('feedback.update')->middleware('permission:feedback.manage');
+    Route::delete('/feedback/{post}', [AdminFeedbackController::class, 'destroy'])->name('feedback.destroy')->middleware('permission:feedback.manage');
     Route::get('/search', [SearchController::class, 'index'])->name('search.index');
     Route::get('/system-health', [SystemHealthController::class, 'index'])->name('system-health.index')->middleware('permission:settings.manage');
     Route::get('/queue', [QueueController::class, 'index'])->name('queue.index')->middleware('permission:settings.manage');

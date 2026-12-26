@@ -782,7 +782,7 @@ class TicketService
                 Mail::to($customer->email)->queue(new TicketReplyMail($ticket, $reply));
             }
 
-            if ($customer->whatsapp_id || $customer->telegram_id) {
+            if ($customer->whatsapp_id || $customer->telegram_id || $customer->phone) {
                 SendChannelMessage::dispatch($ticket->id, $reply->id);
             }
         }

@@ -1,5 +1,14 @@
 # 12 — Changelog
 
+## 1.3.0 (2026-12-26) - Round 4: approvals, feedback board, SMS, metrics
+
+- Ticket approvals: `ticket_approvals` table + `ApprovalService`; endpoints `POST /admin/tickets/{ticket}/approvals` and `.../approvals/{approval}/decide`; approvers need `tickets.approve`, requester cannot decide own request; decision adds internal note + notifications + audit log.
+- Feedback board: `feedback_posts` + `feedback_votes`; public `/feedback` index/detail, authenticated submit + toggle vote; admin moderation (`/admin/feedback`, `feedback.manage`) for status/pin/delete; nav links added.
+- SMS channel: `SmsChannel` generic HTTP gateway driver (`SMS_GATEWAY_URL/API_KEY/FROM`, webhook secret), inbound `POST /webhooks/sms`, outbound via queued `SendChannelMessage` (customer `phone`), admin Channels status/test supported.
+- Observability: token-protected Prometheus `GET /metrics` (tickets by status, backlog, SLA, snooze, approvals, queue, AI usage/cost, CSAT); 404 when `METRICS_TOKEN` unset.
+- Tests: +5 feature tests (approvals workflow + self-approval guard, feedback submit/vote/moderate, SMS webhook/outbound, metrics auth); new permissions `tickets.approve`, `feedback.manage`.
+- Verified: 200 tests / 711 assertions ALL PASS, PHPStan level 2 = 0 errors, Pint clean, `composer audit` 0 advisories.
+
 ## 1.2.0 (2026-12-26) - Round 3: inbox operations, routing, KB visibility, AI assist
 
 - Email inbound entrypoint: `POST /api/email/webhook` (shared secret `X-Email-Webhook-Secret`, `EMAIL_INBOUND_SECRET`) + `php artisan email:parse --file=payload.json` CLI; mailbox→department routing via `HELPDESK_INBOUND_MAILBOXES` JSON map (`EmailPipingService`).

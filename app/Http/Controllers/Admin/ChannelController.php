@@ -18,6 +18,7 @@ class ChannelController extends Controller
                 'whatsapp_verify' => url('/webhooks/whatsapp'),
                 'whatsapp' => url('/webhooks/whatsapp'),
                 'telegram' => url('/webhooks/telegram'),
+                'sms' => url('/webhooks/sms'),
             ],
         ]);
     }
@@ -25,7 +26,7 @@ class ChannelController extends Controller
     public function test(Request $request, ChannelManager $channels): RedirectResponse
     {
         $validated = $request->validate([
-            'channel' => 'required|string|in:whatsapp,telegram',
+            'channel' => 'required|string|in:whatsapp,telegram,sms',
             'recipient' => 'required|string|max:64',
             'message' => 'required|string|max:500',
         ]);

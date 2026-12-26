@@ -34,6 +34,7 @@ Tickets can originate from: **Web** (form), **Email** (piping), **Chat** (conver
 - **Bulk operations:** Assign, close, or delete multiple tickets
 - **SLA tracking:** `sla_due_at` auto-calculated from SLA policies
 - **Snooze / follow-up:** per-ticket `snoozed_until` deadline, surfaced by `tickets:snooze` (every 5 minutes) with assignee notification; customer replies auto-wake the ticket
+- **Approval workflow:** agents request approval on a ticket (refund/exception) → approvers (permission `tickets.approve`, cannot approve own request) approve/reject with note → internal note + notifications + audit log
 - **Agent routing fields:** per-user `skills` (matched against ticket tags) and `max_open_tickets` capacity
 - **Inline status/priority colors:** Computed via model accessors
 
@@ -365,6 +366,15 @@ Customizable email notifications.
 
 **Admin URL:** `/admin/email-templates`
 
+### f) Ticket Approvals
+
+Manual approval gate inside a ticket (e.g. refund, exception, credit):
+
+- `POST /admin/tickets/{ticket}/approvals` (`reason` required) creates a pending approval (`tickets.approve` controls decisions; requester cannot approve own request)
+- `POST /admin/tickets/{ticket}/approvals/{approval}/decide` with `decision=approved|rejected` + optional `note`
+- On decision: internal note is added to the ticket, requester and approvers are notified, activity log records `ticket_approval_*`
+- A ticket can have only one pending approval request at a time; UI card on the ticket page
+
 ---
 
 ## 8. Email Piping
@@ -400,6 +410,13 @@ Content-Type: application/json
 
 ### ChatOps (Slack / Microsoft Teams)
 Set `SLACK_WEBHOOK_URL` and/or `TEAMS_WEBHOOK_URL` to mirror ticket events (created, assigned, status changed, replied) into team channels. Failures are logged and never block ticket operations.
+
+### SMS channel (generic HTTP gateway)
+Configure `SMS_GATEWAY_URL`, `SMS_GATEWAY_API_KEY`, `SMS_FROM`, `SMS_WEBHOOK_SECRET`:
+
+- Inbound: `POST /webhooks/sms` with `X-SMS-Webhook-Secret`; payload `{from, text|body|message, name?, id?}` creates/threads tickets and stores the customer `phone`
+- Outbound: queued `SendChannelMessage` sends agent replies via `POST SMS_GATEWAY_URL` (`{to, from, message}`, Bearer API key) when the customer has a phone and no WhatsApp/Telegram identity took precedence
+- Admin → Channels shows status + test send + webhook URL
 
 ---
 
@@ -511,6 +528,25 @@ Progressive Web App support for mobile-friendly access.
 - Web push notifications (VAPID, queued delivery, per-event preferences, subscription management)
 - Responsive Tabler CSS design (mobile-first, local Vite bundle from npm, no CDN)
 
+## 14. Feedback Board (Community)
+
+Public community board at `/feedback` (linked from the main nav):
+
+- Any visitor can browse posts, filter by status (`open`, `planned`, `in_progress`, `done`, `declined`), and open a post
+- Authenticated users can submit feedback (title + details) and toggle upvotes (unique per user, JSON or redirect response)
+- Admin moderation at `/admin/feedback` (`permission:feedback.manage`): change status, pin/unpin, delete
+
+## 15. Observability (Prometheus metrics)
+
+`GET /metrics` (disabled unless `METRICS_TOKEN` is set; requires `Authorization: Bearer <token>` or `?token=`) returns Prometheus text format:
+
+- `helpdesk_tickets_by_status{status="..."}`, `helpdesk_tickets_open`, `helpdesk_tickets_unassigned_open`
+- `helpdesk_tickets_sla_breached`, `helpdesk_tickets_snoozed`, `helpdesk_ticket_approvals_pending`
+- `helpdesk_feedback_posts`, `helpdesk_queue_pending`, `helpdesk_queue_failed`
+- `helpdesk_ai_calls_today`, `helpdesk_ai_cost_today_usd`, `helpdesk_csat_avg`
+
+`/health` and `/ready` stay unauthenticated for load balancers; see `docs/10-DEPLOYMENT.md`.
+
 ---
 
 ## Feature Enablement Matrix
@@ -534,6 +570,10 @@ Progressive Web App support for mobile-friendly access.
 | Channels (WhatsApp / Telegram) | Credentials in `config/services.php` | Requires setup |
 | Import / Export | Permission granted | Requires permission |
 | QA Scoring | Opt-in + AI provider | Disabled |
+| Ticket Approvals | `tickets.approve` permission for reviewers | Enabled |
+| Feedback Board | None (moderation needs `feedback.manage`) | Enabled |
+| SMS Channel | `SMS_GATEWAY_*`, `SMS_WEBHOOK_SECRET` | Requires setup |
+| Metrics endpoint | `METRICS_TOKEN` | Disabled without token |
 
 ---
 
