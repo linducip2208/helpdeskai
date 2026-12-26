@@ -5,11 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'HelpDesk AI') }}</title>
+        <title>{{ brand_name() }}</title>
 
         <link rel="manifest" href="/manifest.json">
-        <meta name="theme-color" content="#066fd1">
+        <meta name="theme-color" content="{{ brand_primary_color() }}">
         <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
+        <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
 
         <script>
             try {
@@ -28,9 +29,16 @@
             <div class="container container-tight py-4">
                 <div class="text-center mb-4">
                     <a href="/" class="navbar-brand navbar-brand-autodark d-inline-flex align-items-center gap-2">
-                        <x-application-logo width="40" height="40" />
-                        <span class="fw-bold fs-2">{{ config('app.name', 'HelpDesk AI') }}</span>
+                        @if(brand_logo_url())
+                            <img src="{{ brand_logo_url() }}" alt="{{ brand_name() }}" width="40" height="40" class="rounded">
+                        @else
+                            <x-application-logo width="40" height="40" />
+                        @endif
+                        <span class="fw-bold fs-2">{{ brand_name() }}</span>
                     </a>
+                    @if(brand_tagline() !== '')
+                        <p class="text-muted mt-2 mb-0">{{ brand_tagline() }}</p>
+                    @endif
                 </div>
                 {{ $slot }}
             </div>

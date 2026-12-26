@@ -99,7 +99,11 @@ TF-IDF cosine retrieval over **published, public** articles, answer with citatio
 #### h) AI Knowledge Search (`kb.search`)
 `KnowledgeRagService::aiSearch()` expands the query into keywords via `kb.search`, then ranks published public articles with TF-IDF cosine retrieval; falls back to plain retrieval when AI is unavailable.
 
-> Note: predictive SLA (`ticket.predict`) and KB gap detection (`kb.gap`) are **not implemented** - they are on the roadmap, not claimed features.
+#### i) Predictive SLA (`ticket.predict`)
+`PredictTicketSla` runs after ticket creation when the feature has an enabled config. The model returns `{"resolution_minutes":int,"confidence":0-1,"reason":"..."}`; stored on `tickets.ai_sla_prediction`. When confidence ≥ `ai.predict_confidence_threshold` (default 0.5), the ticket `sla_due_at` is set to `created_at + resolution_minutes`. Manual trigger: `POST /admin/tickets/{ticket}/ai-predict-sla`.
+
+#### j) KB Gap Detection (`kb.gap`)
+`php artisan kb:gaps` (weekly scheduled, Monday 03:30) analyzes recent resolved/closed ticket subjects and failed KB searches via `kb.gap`, storing gap suggestions in `kb_gap_suggestions`. Admin → KB Gaps (`/admin/kb-gaps`) lets staff create a draft KB article from a suggestion or dismiss it.
 
 ### Provider-Agnostic Registry
 Providers (OpenAI-compatible, Anthropic, Gemini) and models are stored in DB, keys encrypted at rest, with priority failover, retries/timeouts, budgets (`ai_budgets`), usage/cost logging and privacy gating (`ai.enabled`, content-processing policy).
@@ -547,7 +551,15 @@ Public community board at `/feedback` (linked from the main nav):
 - Authenticated users can submit feedback (title + details) and toggle upvotes (unique per user, JSON or redirect response)
 - Admin moderation at `/admin/feedback` (`permission:feedback.manage`): change status, pin/unpin, delete
 
-## 15. Observability (Prometheus metrics)
+## 15. Whitelabel / Branding
+
+Admin → Settings → **Branding / Whitelabel** (plus General card for Site Name/Support Email) stores:
+
+- `site_name` → brand name used in public home, login/register, navigation, admin sidebar, page titles and emails footer fallback (`brand_name()` helper)
+- `brand_tagline`, `brand_logo_url` (optional logo image), `brand_primary_color` (validated `#rrggbb`, applied as `--tblr-primary` + theme-color; invalid values fall back to `#066fd1`), `brand_footer_text`, `site_description`, `support_email`
+- Values apply immediately across public, admin and guest layouts without rebuilding assets.
+
+## 16. Observability (Prometheus metrics)
 
 `GET /metrics` (disabled unless `METRICS_TOKEN` is set; requires `Authorization: Bearer <token>` or `?token=`) returns Prometheus text format:
 
@@ -588,6 +600,9 @@ Public community board at `/feedback` (linked from the main nav):
 | Guest chat / AI auto-reply | `/chat` public; `chat.autoreply` AI feature configured | Guest chat enabled |
 | PDF export | DomPDF package | Enabled |
 | Bulk email | `manage_users` permission | Enabled |
+| Predictive SLA | `ticket.predict` AI feature enabled | Disabled |
+| KB Gap Detection | `kb.gap` AI feature + weekly scheduler | Disabled until configured |
+| Whitelabel branding | Settings → Branding | Enabled (defaults) |
 
 ---
 

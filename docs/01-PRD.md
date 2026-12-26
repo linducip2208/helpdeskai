@@ -311,8 +311,7 @@ Unlike SaaS tools that lock users into specific AI models and recurring fees, He
 - Multi-tenancy
 - SSO/SAML (enterprise) + LDAP/SCIM
 - Mobile app (Flutter)
-- Customer portal customization (whitelabel colors)
-- Kanban board was implemented in 1.4; 2FA, AI auto-responder, PDF export and Markdown rich text are now delivered
+- Kanban, 2FA, AI auto-responder, PDF export, Markdown rich text, predictive SLA, KB gap detection and whitelabel branding are delivered (1.4–1.5)
 
 ---
 

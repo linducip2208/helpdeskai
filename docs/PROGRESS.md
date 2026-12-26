@@ -42,17 +42,17 @@
 - [x] Encrypted API key storage
 - [x] Usage logging with cost tracking
 
-## Stats (per 2026-12-26, v1.4.0)
+## Stats (per 2026-12-26, v1.5.0)
 | Metric | Count |
 |--------|-------|
-| Routes | 413 (web + API) |
-| DB Tables | 68 migrations |
-| Models | 56 |
-| Controllers | 96 |
+| Routes | 417 (web + API) |
+| DB Tables | 70 migrations |
+| Models | 57 |
+| Controllers | 97 |
 | Services | 45 |
-| Blade Views | 184 |
+| Blade Views | 185 |
 | Seeders | 16 |
-| Test files | 49 (209 tests) |
+| Test files | 50 (214 tests) |
 | Docs | 15+ files |
 | AI Presets | 20 JSON templates |
 

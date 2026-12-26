@@ -1,5 +1,12 @@
 # 12 — Changelog
 
+## 1.5.0 (2026-12-26) - Round 6: predictive SLA, KB gap detection, whitelabel branding
+
+- Predictive SLA (`ticket.predict`): `PredictTicketSla` job dispatched after ticket creation (when feature configured) stores `ai_sla_prediction` and applies `sla_due_at = created_at + minutes` when confidence >= threshold; manual endpoint `POST /admin/tickets/{ticket}/ai-predict-sla`.
+- KB Gap Detection (`kb.gap`): `php artisan kb:gaps` (weekly Monday 03:30) analyzes resolved ticket subjects + failed KB searches and stores suggestions in `kb_gap_suggestions`; admin `/admin/kb-gaps` lists suggestions, allows creating a draft article or dismissing.
+- Whitelabel branding: Settings → Branding / Whitelabel (tagline, logo URL, primary color, footer text + existing site name/description/support email) applied across public home, navigation, guest/login, admin sidebar/titles and footer; invalid colors sanitized.
+- Verified: 214 tests / 801 assertions ALL PASS, PHPStan level 2 = 0 errors, Pint clean, `composer audit` 0 advisories.
+
 ## 1.4.0 (2026-12-26) - Round 5: chat suite, AI KB search, Kanban, PDF, bulk email, local QR
 
 - Live chat upgrade: guest chat page `/chat` (session-scoped guest customer + polling `/chat/messages`), realtime private-channel broadcasts (`ConversationMessageSent`, `ConversationTyping`), typing endpoints, file attachments (private storage + auth-checked download), system messages (`type/system`), unread/read tracking (`read_at`), chat→ticket conversion with full transcript (`/admin/conversations/{id}/convert`, `converted_ticket_id`).
@@ -362,7 +369,7 @@
 
 ### Still open
 - Browser E2E tests (Laravel Dusk / Playwright) — no browser runtime in CI yet
-- Multi-tenancy / multi-brand, SSO/SAML/LDAP/SCIM, native mobile app, whitellabel portal colors
-- Predictive SLA (`ticket.predict`) and KB gap detection (`kb.gap`)
+- Multi-tenancy / multi-brand (single-tenant whitelabel branding is implemented), SSO/SAML/LDAP/SCIM, native mobile app
 - Redis cache/queue drivers & Horizon (optional; documented)
 - Response caching for public pages / deeper N+1 profiling
+- Voice/IVR telephony and native marketplace integrations (Jira/CRM/Shopify/Zapier)

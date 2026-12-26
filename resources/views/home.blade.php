@@ -4,14 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'HelpDesk AI') }} - {{ __('AI-Powered Customer Support') }}</title>
-    <meta name="description" content="Streamline your customer service with intelligent ticket management, automated responses, and real-time AI assistance.">
+    <title>{{ brand_name() }} - {{ __('AI-Powered Customer Support') }}</title>
+    <meta name="description" content="{{ \App\Models\Setting::get('site_description') ?: 'Streamline your customer service with intelligent ticket management, automated responses, and real-time AI assistance.' }}">
     <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
     <script>
         try {
             document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('helpdeskai-theme') || 'light');
         } catch (e) {}
     </script>
+    <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -25,7 +26,7 @@
             <div class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
                 <a href="{{ url('/') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
                     <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-                    <span class="fw-bold fs-3">{{ config('app.name', 'HelpDesk AI') }}</span>
+                    <span class="fw-bold fs-3">{{ brand_name() }}</span>
                 </a>
             </div>
             <div class="navbar-nav flex-row order-md-last ms-auto">
@@ -224,7 +225,7 @@
     </section>
 
     <!-- CTA -->
-    <section class="py-5 text-white" data-bs-theme="dark" style="background-color: #206bc4;">
+    <section class="py-5 text-white" data-bs-theme="dark" style="background-color: {{ brand_primary_color() }};">
         <div class="container-xl text-center">
             <h2 class="display-6 fw-bold mb-3">{{ __('Ready to Transform Your Support?') }}</h2>
             <p class="fs-3 mb-4">{{ __('Join thousands of teams using HelpDesk AI to deliver exceptional customer experiences.') }}</p>
@@ -274,8 +275,9 @@
         <div class="container-xl">
             <div class="row">
                 <div class="col-md-3 mb-3">
-                    <h4 class="subheader mb-2">{{ config('app.name', 'HelpDesk AI') }}</h4>
-                    <p class="text-muted small">{{ __('AI-powered customer support platform.') }}</p>
+                    <h4 class="subheader mb-2">{{ brand_name() }}</h4>
+                    <p class="text-muted small">{{ brand_tagline() ?: __('AI-powered customer support platform.') }}</p>
+                    @if(brand_footer_text() !== '')<p class="text-muted small mb-0">{{ brand_footer_text() }}</p>@endif
                 </div>
                 <div class="col-6 col-md-3 mb-3">
                     <h4 class="subheader mb-2">{{ __('Product') }}</h4>
@@ -301,7 +303,8 @@
                 </div>
             </div>
             <div class="border-top pt-3 text-center text-muted small">
-                <p>&copy; {{ date('Y') }} {{ config('app.name', 'HelpDesk AI') }}. {{ __('All rights reserved.') }}</p>
+                <p>&copy; {{ date('Y') }} {{ brand_name() }}. {{ __('All rights reserved.') }}</p>
+        @if(brand_footer_text() !== '')<p class="mb-0">{{ brand_footer_text() }}</p>@endif
             </div>
         </div>
     </footer>

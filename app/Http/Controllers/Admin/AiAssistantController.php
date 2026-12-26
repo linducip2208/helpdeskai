@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\PredictTicketSla;
 use App\Models\Setting;
 use App\Models\Ticket;
 use App\Services\AiService;
@@ -101,6 +102,29 @@ class AiAssistantController extends Controller
             'success' => true,
             'data' => $result,
             'message' => 'Grounded answer generated.',
+        ]);
+    }
+
+    public function predictSla(Ticket $ticket): JsonResponse
+    {
+        PredictTicketSla::dispatchSync($ticket->id);
+        $ticket->refresh();
+
+        if (! $ticket->ai_sla_prediction) {
+            return response()->json([
+                'success' => false,
+                'message' => 'SLA prediction unavailable. Configure ticket.predict with a provider/model.',
+                'errors' => [],
+            ], 503);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'prediction' => $ticket->ai_sla_prediction,
+                'sla_due_at' => $ticket->sla_due_at?->toIso8601String(),
+            ],
+            'message' => 'SLA prediction updated.',
         ]);
     }
 

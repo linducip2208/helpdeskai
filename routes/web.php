@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\IncidentController;
+use App\Http\Controllers\Admin\KbGapController;
 use App\Http\Controllers\Admin\KnowledgeArticleController as AdminKnowledgeController;
 use App\Http\Controllers\Admin\KnowledgeCategoryController;
 use App\Http\Controllers\Admin\KnowledgeFaqController;
@@ -195,6 +196,7 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::post('/tickets/{ticket}/ai-answer', [AiAssistantController::class, 'kbAnswer'])->name('tickets.ai-answer')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/ai-translate', [AiAssistantController::class, 'translate'])->name('tickets.ai-translate')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/ai-rewrite', [AiAssistantController::class, 'rewrite'])->name('tickets.ai-rewrite')->middleware('permission:ai.use');
+    Route::post('/tickets/{ticket}/ai-predict-sla', [AiAssistantController::class, 'predictSla'])->name('tickets.ai-predict-sla')->middleware('permission:ai.use');
     Route::post('/tickets/{ticket}/merge', [AdminTicketController::class, 'merge'])->name('tickets.merge')->middleware('permission:tickets.merge');
     Route::post('/tickets/{ticket}/link', [AdminTicketController::class, 'link'])->name('tickets.link')->middleware('permission:tickets.update');
     Route::post('/tickets/{ticket}/tags', [AdminTicketController::class, 'addTag'])->name('tickets.tags.store')->middleware('permission:tickets.update');
@@ -255,6 +257,9 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::post('/knowledge/{article}/approve', [AdminKnowledgeController::class, 'approve'])->name('knowledge.approve')->middleware('permission:manage_knowledge');
     Route::post('/knowledge/{article}/reject', [AdminKnowledgeController::class, 'reject'])->name('knowledge.reject')->middleware('permission:manage_knowledge');
     Route::resource('knowledge-categories', KnowledgeCategoryController::class)->except(['show'])->middleware('permission:manage_knowledge');
+    Route::get('/kb-gaps', [KbGapController::class, 'index'])->name('kb-gaps.index')->middleware('permission:manage_knowledge');
+    Route::post('/kb-gaps/{gap}/dismiss', [KbGapController::class, 'dismiss'])->name('kb-gaps.dismiss')->middleware('permission:manage_knowledge');
+    Route::post('/kb-gaps/{gap}/create-article', [KbGapController::class, 'createArticle'])->name('kb-gaps.create-article')->middleware('permission:manage_knowledge');
     Route::resource('knowledge-faqs', KnowledgeFaqController::class)->except(['show'])->middleware('permission:manage_knowledge');
 
     Route::resource('canned-responses', CannedResponseController::class)->except(['show'])->middleware('permission:manage_knowledge');

@@ -25,7 +25,11 @@ class SettingController extends Controller
             if (! is_string($key) || ! preg_match('/^[A-Za-z0-9_.]+$/', $key)) {
                 continue;
             }
-            Setting::set($key, $value ?? '');
+            $value = $value ?? '';
+            if ($key === 'brand_primary_color' && ! preg_match('/^#[0-9a-fA-F]{6}$/', (string) $value)) {
+                $value = '#066fd1';
+            }
+            Setting::set($key, $value);
         }
 
         foreach (['notify_new_ticket', 'notify_ticket_reply', 'notify_sla_breach', 'ai.enabled', 'ai.process_ticket_content', 'ai.qa_enabled'] as $booleanKey) {

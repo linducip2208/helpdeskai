@@ -41,6 +41,7 @@ use Illuminate\Support\Str;
  * @property array|null $custom_fields
  * @property array|null $ai_classification
  * @property string|null $ai_sentiment
+ * @property array|null $ai_sla_prediction
  * @property Carbon|null $ai_classified_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -104,6 +105,7 @@ class Ticket extends Model
             'resolved_at' => 'datetime',
             'closed_at' => 'datetime',
             'ai_classification' => 'array',
+            'ai_sla_prediction' => 'array',
             'ai_classified_at' => 'datetime',
         ];
     }

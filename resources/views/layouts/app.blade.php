@@ -5,13 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'HelpDesk AI') }}</title>
+        <title>{{ brand_name() }}</title>
 
         <link rel="manifest" href="/manifest.json">
-        <meta name="theme-color" content="#066fd1">
+        <meta name="theme-color" content="{{ brand_primary_color() }}">
         <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
         <link rel="apple-touch-icon" href="/icons/icon-192.svg">
-        <link rel="alternate" type="application/rss+xml" title="{{ config('app.name', 'HelpDesk AI') }} Blog" href="{{ url('/blog/feed.xml') }}">
+        <link rel="alternate" type="application/rss+xml" title="{{ brand_name() }} Blog" href="{{ url('/blog/feed.xml') }}">
+        <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
 
         <script>
             try {
@@ -59,8 +60,8 @@
                         <div class="row text-center align-items-center flex-row-reverse">
                             <div class="col-12 col-lg-auto mt-3 mt-lg-0">
                                 <ul class="list-inline list-inline-dots mb-0">
-                                    <li class="list-inline-item">{{ config('app.name', 'HelpDesk AI') }}</li>
-                                    <li class="list-inline-item">© 2026 HelpdeskAI. Commercial Proprietary Software.</li>
+                                    <li class="list-inline-item">{{ brand_name() }}</li>
+                                    <li class="list-inline-item">{{ brand_footer_text() ?: "© 2026 HelpdeskAI. Commercial Proprietary Software." }}</li>
                                 </ul>
                             </div>
                         </div>

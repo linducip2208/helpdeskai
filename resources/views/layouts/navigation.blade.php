@@ -5,8 +5,12 @@
         </button>
         <div class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
             <a href="{{ url('/') }}" class="d-flex align-items-center gap-2 text-decoration-none">
-                <x-application-logo width="32" height="32" />
-                <span class="fw-bold">{{ config('app.name', 'HelpDesk AI') }}</span>
+                @if(brand_logo_url())
+                    <img src="{{ brand_logo_url() }}" alt="{{ brand_name() }}" width="32" height="32" class="rounded">
+                @else
+                    <x-application-logo width="32" height="32" />
+                @endif
+                <span class="fw-bold">{{ brand_name() }}</span>
             </a>
         </div>
         <div class="navbar-nav flex-row order-md-last ms-auto">

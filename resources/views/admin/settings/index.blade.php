@@ -11,8 +11,8 @@
         </div>
         <div class="card-body">
             <div class="mb-3">
-                <label for="site_name" class="form-label">Site Name</label>
-                <input type="text" name="site_name" id="site_name" value="{{ old('site_name', config('app.name')) }}" class="form-control">
+                <label for="site_name" class="form-label">Site Name / Brand Name</label>
+                <input type="text" name="site_name" id="site_name" value="{{ old('site_name', $settings->site_name ?? config('app.name')) }}" class="form-control">
             </div>
             <div class="mb-3">
                 <label for="site_description" class="form-label">Site Description</label>
@@ -21,6 +21,41 @@
             <div class="mb-3">
                 <label for="support_email" class="form-label">Support Email</label>
                 <input type="email" name="support_email" id="support_email" value="{{ old('support_email', $settings->support_email ?? '') }}" class="form-control">
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">
+            <h3 class="card-title">Branding / Whitelabel</h3>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small">Site Name dan Support Email pada kartu General dipakai sebagai nama/email brand. Perubahan berlaku di UI publik, admin, dan halaman login.</p>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="brand_tagline" class="form-label">Tagline</label>
+                        <input type="text" name="brand_tagline" id="brand_tagline" value="{{ old('brand_tagline', $settings->brand_tagline ?? '') }}" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="brand_logo_url" class="form-label">Logo URL (optional)</label>
+                        <input type="url" name="brand_logo_url" id="brand_logo_url" value="{{ old('brand_logo_url', $settings->brand_logo_url ?? '') }}" class="form-control" placeholder="https://example.com/logo.png">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="brand_primary_color" class="form-label">Primary Color</label>
+                        <input type="color" name="brand_primary_color" id="brand_primary_color" value="{{ old('brand_primary_color', $settings->brand_primary_color ?? '#066fd1') }}" class="form-control form-control-color">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="brand_footer_text" class="form-label">Footer Text</label>
+                        <input type="text" name="brand_footer_text" id="brand_footer_text" value="{{ old('brand_footer_text', $settings->brand_footer_text ?? '') }}" class="form-control" placeholder="© 2026 Your Company">
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -8,6 +8,7 @@ use App\Events\TicketReplied;
 use App\Events\TicketStatusChanged;
 use App\Jobs\AnalyzeTicketSentiment;
 use App\Jobs\ClassifyTicketWithAi;
+use App\Jobs\PredictTicketSla;
 use App\Jobs\ScoreReplyQuality;
 use App\Jobs\SendChannelMessage;
 use App\Mail\TicketCreatedMail;
@@ -68,6 +69,7 @@ class TicketService
         });
 
         ClassifyTicketWithAi::dispatch($ticket->id);
+        PredictTicketSla::maybeDispatch($ticket);
 
         app(AutomationService::class)->fire('ticket_created', $ticket);
 
