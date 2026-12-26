@@ -133,7 +133,7 @@ Unlike SaaS tools that lock users into specific AI models and recurring fees, He
 - Attachment extraction from email
 - Email template for outbound notifications
 
-### I. REST API (137+ endpoints)
+### I. REST API (24 `/api/v1` routes)
 - Sanctum token authentication
 - Full CRUD for tickets, knowledge base, users
 - AI endpoints (classify, suggest, sentiment)
@@ -240,7 +240,7 @@ Unlike SaaS tools that lock users into specific AI models and recurring fees, He
 
 ### Internationalization (i18n)
 - Default: English
-- Supported: 15+ languages (Arabic, Chinese, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Spanish, Turkish)
+- Supported: English + Indonesian (bilingual UI, 570+ ID translation keys)
 - RTL support for Arabic
 - Language auto-detection from browser
 

@@ -26,7 +26,7 @@ Key differentiators:
 | WebSocket Server | Laravel Reverb | 1.10+ |
 | Auth + RBAC | Laravel Breeze + Spatie Permission | 2.4+ / 7.4+ |
 | API Auth | Laravel Sanctum | 4.x |
-| PDF Export | barryvdh/laravel-dompdf | 3.x |
+| AI Features | Laravel HTTP client adapters (OpenAI-compatible, Anthropic, Gemini) |
 | Charts | ApexCharts via npm | 7.x |
 
 ---
@@ -104,12 +104,12 @@ helpdeskai/
 │   │   ├── Controllers/      # Web controllers (Admin/, Auth/)
 │   │   ├── Middleware/        # CheckRole, ApiKeyAuth
 │   │   └── Requests/         # Form requests
-│   ├── Models/               # 26 Eloquent models
+│   ├── Models/               # 53 Eloquent models
 │   └── Providers/            # Service providers
-├── config/                   # 13 config files
+├── config/                   # 18 config files
 ├── database/
 │   ├── factories/            # Model factories
-│   ├── migrations/           # 30 migration files
+│   ├── migrations/           # 62 migration files
 │   └── seeders/              # Database seeders
 ├── docs/                     # Documentation (you are here)
 ├── public/                   # Public web root
@@ -118,7 +118,7 @@ helpdeskai/
 │   ├── js/                   # Alpine.js + ApexCharts (app.js, bootstrap.js)
 │   └── views/                # Blade templates
 ├── routes/
-│   ├── web.php               # Web routes (113 lines)
+│   ├── web.php               # Web routes (314 lines)
 │   ├── auth.php              # Auth routes (Breeze)
 │   ├── channels.php          # WebSocket channel auth
 │   └── console.php           # Artisan scheduler
@@ -142,10 +142,10 @@ helpdeskai/
 - **User & Organization Management** — RBAC (admin/agent/customer), department assignment, impersonation
 - **Productivity & Automation** — automation rules (event → condition → action), SLA policies, canned responses
 - **Email Piping** — create/reply to tickets via email
-- **Multi-Language** — i18n support for 15+ languages
-- **REST API** — 137+ endpoints with Sanctum token auth, rate limiting
+- **Multi-Language** - bilingual English + Indonesian (570+ ID translation keys)
+- **REST API** - `/api` + versioned `/api/v1` (24 routes, Sanctum or scoped API keys, idempotency, rate limiting)
 - **Programmatic SEO** — `/best-helpdesk-software-{year}`, `/compare/{a}-vs-{b}`, `/alternatives-to/{slug}`
-- **Security** — CSRF, XSS prevention, encrypted API keys, 2FA, audit logging, rate limiting
+- **Security** - CSRF, XSS prevention, hashed API keys, encrypted AI provider keys, 2FA (TOTP), audit logging, rate limiting
 - **PWA & Mobile** — PWA-ready with service worker
 
 ---

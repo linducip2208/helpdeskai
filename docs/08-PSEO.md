@@ -213,7 +213,7 @@ Comparison Table (side-by-side):
 | Live Chat | Yes (WebSocket) | Yes |
 | Knowledge Base | Yes | Yes |
 | SLA Management | Yes | Yes |
-| API | REST (137+ endpoints) | REST |
+| API | REST (`/api` + `/api/v1`) | REST |
 | Rating | ★★★★★ 4.8 | ★★★★☆ 4.3 |
 
 Pros & Cons for each:

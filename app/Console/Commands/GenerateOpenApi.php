@@ -53,9 +53,9 @@ class GenerateOpenApi extends Command
             'info' => [
                 'title' => config('app.name', 'HelpDesk AI').' API',
                 'version' => trim((string) (is_file(base_path('VERSION')) ? file_get_contents(base_path('VERSION')) : 'dev')),
-                'description' => 'Auto-generated from routes/api.php. Auth: Sanctum Bearer token or scoped API key (X-API-Key). Envelope: {success, data, message}.',
+                'description' => 'Auto-generated from routes/api.php and routes/api_v1.php. Auth: Sanctum Bearer token or scoped API key (X-API-Key / Bearer). Envelope: {success, data, message}.',
             ],
-            'servers' => [['url' => rtrim(config('app.url'), '/').'/api']],
+            'servers' => [['url' => rtrim(config('app.url'), '/')]],
             'components' => [
                 'securitySchemes' => [
                     'bearerAuth' => ['type' => 'http', 'scheme' => 'bearer', 'bearerFormat' => 'Sanctum|API-Key'],

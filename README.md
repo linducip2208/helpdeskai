@@ -28,7 +28,7 @@ Current version: **1.0.0** (see `VERSION` and `config/helpdesk.php`; changelog i
 | API | Sanctum **or** scoped API keys, `/api` + versioned `/api/v1`, idempotency keys, envelope `{success, data, message}`, auto-generated OpenAPI spec, rate limited |
 | Auth | Email/password, Google OAuth (config-gated), 2FA/TOTP + recovery codes, email verification, registration modes (open/closed/approval), session management |
 | Security | Granular RBAC (40+ permissions), permission-filtered sidebar, impersonation rank rules, throttled endpoints, security headers, sanitized errors, audit trail |
-| UI | Tabler local via npm/Vite (zero CDN, verified incl. static pSEO), dark mode, responsive, EN/ID (550+ keys), WIB timestamps, PWA offline-capable |
+| UI | Tabler local via npm/Vite (zero CDN, verified incl. static pSEO), dark mode, responsive, EN/ID (570+ keys), WIB timestamps, PWA offline-capable |
 | Ops | Database queue + dashboard, scheduler (SLA/reminders/autoclose/cleanup/backup/IndexNow/KB-publish), `/health` + `/ready`, system health page, `setup:check`, retention policies |
 
 ---
@@ -100,14 +100,14 @@ Default seeded accounts (see `database/seeders/*`): admin, manager, agents, cust
 php artisan queue:work --tries=3 --backoff=30
 ```
 
-Scheduled: `sla:check` (hourly), `tickets:reminders` (08:00), `db:backup` (02:00), `seo:indexnow` (02:45). Queued: web-push delivery, notifications.
+Scheduled: `sla:check` (every 5 minutes), `kb:publish` (hourly), `tickets:reminders` (08:00), `tickets:autoclose` (03:00), `maintenance:cleanup` (04:00), `db:backup` (02:00), `seo:indexnow` (02:45). Queued: web-push delivery, notifications.
 
 ---
 
 ## Testing
 
 ```bash
-php artisan test            # 72 tests: auth, IDOR/ownership, attachments, automation, AI fallback, email piping, API keys
+php artisan test            # 184 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email piping, SLA, reports, API keys, security
 vendor/bin/pint --test      # code style (Laravel preset)
 npm run build               # frontend bundle must succeed
 ```

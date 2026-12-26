@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Spatie\Permission\Models\Role;
 
 class SocialLoginController extends Controller
@@ -22,7 +23,7 @@ class SocialLoginController extends Controller
     {
         abort_unless(self::enabled(), 404, 'Social login is not configured.');
 
-        /** @var \Laravel\Socialite\Two\AbstractProvider $google */
+        /** @var AbstractProvider $google */
         $google = Socialite::driver('google');
 
         return $google
@@ -35,7 +36,7 @@ class SocialLoginController extends Controller
         abort_unless(self::enabled(), 404, 'Social login is not configured.');
 
         try {
-            /** @var \Laravel\Socialite\Two\AbstractProvider $google */
+            /** @var AbstractProvider $google */
             $google = Socialite::driver('google');
             $social = $google->stateless()->user();
         } catch (\Throwable) {

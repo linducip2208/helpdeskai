@@ -8,7 +8,7 @@
 - SLA: pause-on-waiting (`paused_at/total_paused_seconds`), new escalation rules engine (`EscalationService`, 11 conditions, runs log, `escalations.*` routes).
 - QA: reply scoring (`QaService`, `qa_scores` table, covered in `QualityAssuranceTest`).
 - KB: draft → review → publish workflow (`submit-review/approve/reject`, revisions, scheduled publishing, string status column, `KnowledgeWorkflowTest` 3 tests).
-- Ops: queue dashboard (pending/failed/retry/flush, `permission:settings.manage`), `/health` + `/ready`, system health page, `setup:check`, OpenAPI auto-generation (`api:generate-openapi`, 20 paths), API v1 versioned routes (isolation covered in `SystemsTest`).
+- Ops: queue dashboard (pending/failed/retry/flush, `permission:settings.manage`), `/health` + `/ready`, system health page, `setup:check`, OpenAPI auto-generation (`openapi:generate`, 40 paths = `/api` + `/api/v1`), API v1 versioned routes (isolation covered in `SystemsTest`).
 - Search: global search (`GlobalSearchController`, `SearchTest`) + failed-search analytics.
 - 40+ granular permissions (tags, macros, incidents, problems, teams, organizations, imports, custom fields); i18n `lang/id.json` 572 keys.
 - Verified: 184 tests / 623 assertions ALL PASS, PHPStan level 2 = 0 errors, Pint clean, `composer audit` 0 advisories, `npm run build` OK.
@@ -25,7 +25,7 @@
 ### SLA
 - Engine SLA per prioritas/departemen (`SlaPolicy`, `SlaService`, `TicketService::dueDates`): target first-response & resolution.
 - Business-hours (`App\Services\BusinessHours`) + hari libur (`App\Models\Holiday`, `Admin\HolidayController`).
-- Peringatan dini (`sla_warned_at`) + flag breach (`sla_breached`), dicek scheduler `sla:check` (hourly) dan pengingat `tickets:reminders` (08:00).
+- Peringatan dini (`sla_warned_at`) + flag breach (`sla_breached`), dicek scheduler `sla:check` (tiap 5 menit) dan pengingat `tickets:reminders` (08:00).
 
 ### Automation & notifications
 - Rule engine `IF conditions THEN actions` (`AutomationService`, trigger `ticket.created/replied/escalated/sla.breached`) dengan recursion guard (`MAX_DEPTH = 2`, static depth counter) dan audit `automation_fired`.

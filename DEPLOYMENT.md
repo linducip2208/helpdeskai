@@ -87,7 +87,7 @@ Scheduled jobs (see `routes/console.php`):
 
 | Command             | Frequency      |
 |---------------------|----------------|
-| `sla:check`         | hourly         |
+| `sla:check`         | every 5 min    |
 | `tickets:reminders` | daily 08:00    |
 | `db:backup`         | daily 02:00    |
 | `seo:indexnow`      | daily 02:45    |

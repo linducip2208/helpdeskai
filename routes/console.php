@@ -8,7 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('sla:check')->hourly()->withoutOverlapping();
+Schedule::command('sla:check')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('tickets:reminders')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('kb:publish')->hourly()->withoutOverlapping();
 Schedule::command('tickets:autoclose')->dailyAt('03:00')->withoutOverlapping();

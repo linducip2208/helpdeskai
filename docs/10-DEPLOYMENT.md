@@ -286,7 +286,7 @@ Add to crontab (`crontab -e` for www-data user):
 ### Scheduled Commands (aktual, dari `routes/console.php`)
 
 ```
-sla:check            → hourly                (evaluasi breach SLA + notifikasi assignee)
+sla:check            → every 5 minutes       (evaluasi breach SLA + notifikasi assignee + eskalasi)
 tickets:reminders    → daily 08:00           (pengingat deadline / breach)
 tickets:autoclose    → daily 03:00           (tutup tiket resolved yang stagnan)
 maintenance:cleanup  → daily 04:00           (prune AI logs, webhook deliveries, notifikasi, sesi, file temp)

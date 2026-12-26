@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "helpdeskai/helpdeskai",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "HelpDesk AI - self-hosted, AI-powered customer support and helpdesk platform built with Laravel 13.",
+    "keywords": ["helpdesk", "customer-support", "ai", "laravel", "ticketing"],
     "license": "proprietary",
     "require": {
         "php": "^8.3",

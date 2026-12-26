@@ -230,8 +230,10 @@ API endpoint `GET /admin/analytics/chart-data` returns JSON for:
 - Priority distribution pie
 - Source distribution pie
 
-### Export
-- CSV export of ticket/agent data (planned)
+### Export & Import
+- **Export:** CSV/XLSX (chunked, authorized) for tickets, agents, SLA, AI usage, CSAT and QA reports
+- **Import:** customers, tickets and KB articles with preview, column mapping, dry-run and import log
+- **Reports:** operational, executive, customer and AI coverage with filters + date ranges (`ReportService`)
 
 ---
 
@@ -274,22 +276,26 @@ Role-based access control using Spatie Laravel Permission with 3 core roles.
 
 Event-driven pipeline: **Trigger → Conditions → Actions**
 
-**Triggers:**
-- `ticket.created` — new ticket submitted
-- `ticket.replied` — customer replied
-- `ticket.escalated` — priority escalated
-- `sla.breached` — SLA deadline missed
+**Triggers (11):** `ticket_created`, `ticket_updated`, `ticket_replied`, `ticket_agent_replied`, `ticket_status_changed`, `ticket_priority_changed`, `ticket_assignment_changed`, `ticket_reopened`, `csat.submitted`, `sla.warning`, `sla.breached`
 
-**Conditions:** Any combination of field comparisons (equals, not_equals, in, contains, greater_than, less_than)
+**Conditions:** status, priority, department, category, source, assignee, requester, tag, SLA breached (operators: equals, not_equals, in, contains, greater_than, less_than)
 
-**Actions:**
-- `assign_to` — auto-assign to agent
+**Actions (14):**
 - `set_priority` — change priority
+- `set_status` — change status (via TicketService state machine)
 - `set_category` — move to category
-- `set_status` — change status
-- `send_email` — trigger email template
-- `add_tag` — add internal tag
-- `send_notification` — push notification
+- `assign_agent` — assign to agent
+- `assign_department` — move to department
+- `add_internal_note` — append staff-only note
+- `notify_assignee` — notify the assignee
+- `notify_customer` — notify the customer
+- `add_tag` / `remove_tag` — manage tags
+- `send_email` — send email to customer/agent
+- `call_webhook` — dispatch outbound webhook event
+- `escalate` — escalate priority/department
+- `trigger_ai` — run AI classification
+
+Runs are logged in `automation_runs` (status, duration, error) with a recursion guard (`MAX_DEPTH = 2`).
 
 **Admin URL:** `/admin/automation-rules`
 
@@ -363,46 +369,47 @@ POST /api/email/webhook
 ## 9. Multi-Language Support (i18n)
 
 ### Description
-15+ languages supported via Laravel localization.
+Bilingual UI: **English (source strings)** and **Indonesian** (`lang/id.json`, 570+ keys + `lang/id/*.php` framework strings).
 
 ### Supported Languages
-`ar` (Arabic), `zh` (Chinese), `nl` (Dutch), `en` (English), `fr` (French), `de` (German), `hi` (Hindi), `id` (Indonesian), `it` (Italian), `ja` (Japanese), `ko` (Korean), `pt` (Portuguese), `ru` (Russian), `es` (Spanish), `tr` (Turkish)
+`en` (English), `id` (Indonesian)
 
 ### Features
-- Browser language auto-detection
-- Manual language switcher
-- RTL support for Arabic
-- Translation files: `lang/{locale}/*.php`
-- Middleware: `SetLocale` reads from session/cookie
+- Manual language switcher (`GET /locale/{locale}`, stored in session)
+- `SetLocale` middleware applies the session locale (validated to `en`/`id`)
+- English source strings are the fallback when no translation is present
+- Translation files: `lang/id.json` + `lang/id/{auth,passwords,validation}.php`
 
 ### Configuration
 ```env
-APP_LOCALE=en
+APP_LOCALE=id
 APP_FALLBACK_LOCALE=en
 ```
 
 ---
 
-## 10. REST API (137+ endpoints)
+## 10. REST API (`/api` + versioned `/api/v1`)
 
 ### Description
-Full REST API with Sanctum token authentication for integration with external systems.
+REST API for integration with external systems: 24 `/api/v1` routes (mirrored on `/api`), auto-generated OpenAPI 3.0 spec in `public/openapi.json` (40 paths, regenerate with `php artisan openapi:generate`).
 
 ### Authentication
+- Laravel Sanctum bearer token, or
+- Scoped API key (SHA-256 hashed at rest, shown once at creation, per-method scopes enforced)
 ```http
-Authorization: Bearer {api_key}
+Authorization: Bearer {token_or_api_key}
 ```
 
 ### Rate Limiting
-60 requests per minute per token.
+60 requests per minute per token, configurable in `config/rate-limits.php`. Supports `Idempotency-Key` on write endpoints.
 
 ### Endpoint Categories
-- **Tickets:** CRUD, status change, assignment, starring
+- **Tickets:** CRUD, status change, assignment, replies, internal notes
 - **Knowledge Base:** Articles, categories, FAQs, search, voting
 - **Chat:** Conversations, messages
-- **AI:** Classify, suggest, sentiment, summarize
+- **AI:** Classify, suggest, sentiment
 - **Users:** Profile, API keys
-- **Admin:** Analytics, settings, departments, categories
+- **Analytics:** Summary, tickets by status
 - **pSEO:** Best pages, comparisons, alternatives data
 
 > **Full API reference:** See `docs/06-API.md`
@@ -441,15 +448,16 @@ Comprehensive security measures across authentication, data protection, and atta
 
 ### Features
 - **CSRF Protection:** All state-changing routes protected
-- **XSS Prevention:** Blade auto-escaping + Content Security Policy headers
+- **XSS Prevention:** Blade auto-escaping + security headers middleware
 - **SQL Injection:** Eloquent ORM parameterized queries
-- **API Key Encryption:** AES-256 via Laravel Crypt (`api_key_encrypted`)
-- **Rate Limiting:** 60 req/min on API, 6 req/min on auth endpoints
+- **API Keys:** SHA-256 hashed at rest, shown once at creation, scoped per HTTP method
+- **AI Provider Keys:** AES-256 encrypted via Laravel `Crypt`, excluded from serialization
+- **Rate Limiting:** configurable per route (`config/rate-limits.php`), auth endpoints throttled
 - **Audit Logging:** All admin actions logged in `activity_logs`
-- **Password Hashing:** bcrypt with 12 rounds
-- **2FA Support:** TOTP (planned)
-- **File Upload Security:** Whitelist extensions, mime-type validation
-- **Session Security:** Database driver, encrypted data
+- **Password Hashing:** bcrypt
+- **2FA:** TOTP + recovery codes (opt-in per user)
+- **File Upload Security:** private storage, whitelist extensions/MIME, auth-checked downloads, SVG blocked
+- **Session Security:** database driver, encrypted data, session management UI
 
 > **Full security spec:** See `docs/09-SECURITY.md`
 
@@ -461,14 +469,10 @@ Comprehensive security measures across authentication, data protection, and atta
 Progressive Web App support for mobile-friendly access.
 
 ### Features
-- Service worker registration
-- Offline fallback page
-- "Add to Home Screen" prompt
-- Push notification support (planned)
+- Service worker registration (`public/sw.js`) with offline fallback (`public/offline.html`)
+- Web app manifest at `public/manifest.json`, installable / "Add to Home Screen"
+- Web push notifications (VAPID, queued delivery, per-event preferences, subscription management)
 - Responsive Tabler CSS design (mobile-first, local Vite bundle from npm, no CDN)
-
-### PWA Manifest
-Located at `public/manifest.json` (to be created).
 
 ---
 
@@ -488,7 +492,11 @@ Located at `public/manifest.json` (to be created).
 | REST API | API key generated | Requires key |
 | pSEO | Service records in DB | Enabled (needs data) |
 | 2FA | User activation | Opt-in per user |
-| PWA | Service worker built | Planned |
+| PWA | Service worker built | Enabled |
+| Web Push | VAPID keys (`php artisan webpush:vapid-keys`) | Requires keys |
+| Channels (WhatsApp / Telegram) | Credentials in `config/services.php` | Requires setup |
+| Import / Export | Permission granted | Requires permission |
+| QA Scoring | Opt-in + AI provider | Disabled |
 
 ---
 
@@ -515,6 +523,6 @@ MAIL_PASSWORD=...
 QUEUE_CONNECTION=database
 
 # i18n
-APP_LOCALE=en
+APP_LOCALE=id
 APP_FALLBACK_LOCALE=en
 ```

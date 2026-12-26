@@ -391,7 +391,7 @@ php artisan user:export {email} --format=json
 
 ### API
 - [ ] API rate limiting active (60 req/min)
-- [ ] API keys encrypted at rest
+- [ ] API keys hashed at rest (SHA-256, shown once at creation)
 - [ ] Expired API keys automatically rejected
 - [ ] Inactive API keys rejected
 
