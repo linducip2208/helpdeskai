@@ -21,7 +21,7 @@
         </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body>
+    <body class="app-shell app-shell-user">
         <a href="#main-content" class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 1090;">{{ __('Skip to main content') }}</a>
         <div class="page">
             @include('layouts.navigation')

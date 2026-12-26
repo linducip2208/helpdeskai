@@ -7,6 +7,7 @@ use App\Models\AiUsageLog;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\ReportService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -15,7 +16,8 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $stats = Cache::remember('dashboard:stats:v2', 120, fn () => $this->getStats());
+        $stats = Cache::remember('dashboard:stats:v3', 120, fn () => $this->getStats(false));
+        $stats['agent_workload'] = $this->getAgentWorkload();
 
         return view('admin.dashboard', [
             'totalTickets' => $stats['total_tickets'],
@@ -59,13 +61,11 @@ class DashboardController extends Controller
         return response()->json($this->getStats());
     }
 
-    private function getStats(): array
+    private function getStats(bool $includeAgentWorkload = true): array
     {
         // Shared scalars come from ReportService so dashboard and reports
         // can never disagree. Dashboard-only series stay local.
         $ov = app(ReportService::class)->overview();
-
-        $openStatuses = ['open', 'in_progress', 'waiting'];
 
         $byStatus = Ticket::selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
@@ -76,15 +76,6 @@ class DashboardController extends Controller
             ->groupBy('priority')
             ->pluck('total', 'priority')
             ->all();
-
-        $agentWorkload = Ticket::whereIn('status', $openStatuses)
-            ->whereNotNull('assigned_to')
-            ->selectRaw('assigned_to, COUNT(*) as total')
-            ->groupBy('assigned_to')
-            ->with('assignedTo:id,name')
-            ->orderByDesc('total')
-            ->take(8)
-            ->get();
 
         return [
             'total_tickets' => $ov['total_tickets'],
@@ -106,8 +97,23 @@ class DashboardController extends Controller
             'trends' => $this->trends(14),
             'by_status' => $byStatus,
             'by_priority' => $byPriority,
-            'agent_workload' => $agentWorkload,
+            'agent_workload' => $includeAgentWorkload ? $this->getAgentWorkload() : [],
         ];
+    }
+
+    /**
+     * @return Collection<int, Ticket>
+     */
+    private function getAgentWorkload(): Collection
+    {
+        return Ticket::whereIn('status', ['open', 'in_progress', 'waiting'])
+            ->whereNotNull('assigned_to')
+            ->selectRaw('assigned_to, COUNT(*) as total')
+            ->groupBy('assigned_to')
+            ->with('assignedTo:id,name')
+            ->orderByDesc('total')
+            ->take(8)
+            ->get();
     }
 
     /**

@@ -37,6 +37,8 @@ class UiFixesTest extends TestCase
     {
         $home = $this->get('/')->assertOk();
         $home->assertSee('Nanti saja');
+        $home->assertSee('images/helpdesk-hero.svg');
+        $home->assertSee('A preview of the HelpDesk AI inbox', false);
         $home->assertSee(':class="{ \'show d-block\': open }"', false);
 
         $admin = $this->admin();
@@ -47,13 +49,17 @@ class UiFixesTest extends TestCase
 
     public function test_admin_dashboard_renders_even_with_legacy_cached_stats(): void
     {
-        Cache::put('dashboard:stats', ['agent_workload' => ['stale-string']], 300);
+        Cache::put('dashboard:stats:v2', ['agent_workload' => ['stale-string']], 300);
 
         $owner = User::factory()->create();
-        $ticket = Ticket::create([
+        $agent = User::factory()->create();
+        $agent->assignRole('agent');
+
+        Ticket::create([
             'uid' => Ticket::generateUid(),
             'user_id' => $owner->id,
             'department_id' => Department::where('name', 'Support')->value('id'),
+            'assigned_to' => $agent->id,
             'subject' => 'Dashboard ticket',
             'body' => 'Body',
             'priority' => 'medium',
@@ -61,10 +67,20 @@ class UiFixesTest extends TestCase
             'source' => 'web',
         ]);
 
-        $this->actingAs($this->admin())
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
             ->get('/admin')
             ->assertOk()
             ->assertSee('Dashboard');
+
+        $cachedStats = Cache::get('dashboard:stats:v3');
+        $this->assertIsArray($cachedStats['agent_workload'] ?? null);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee($agent->name);
     }
 
     public function test_roles_admin_pages_can_be_viewed_and_permissions_updated(): void

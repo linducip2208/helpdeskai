@@ -2,48 +2,69 @@
 @section('title', __('Dashboard'))
 @section('content')
 
-<div class="row row-cards">
+<div class="admin-dashboard">
+<div class="row row-cards dashboard-metrics">
     <div class="col-sm-6 col-lg-3">
-        <div class="card">
+        <div class="card dashboard-metric">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="subheader">{{ __('Total Tickets') }}</div>
+                <div class="dashboard-metric-head">
+                    <div class="dashboard-metric-label">{{ __('Total Tickets') }}</div>
+                    <span class="dashboard-metric-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H6a2 2 0 01-2-2V5a2 2 0 012-2h1z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>
+                    </span>
                 </div>
-                <div class="h1 mb-1">{{ $totalTickets ?? 0 }}</div>
-                <div class="text-muted small">{{ __(':today today / :week this week', ['today' => $ticketsToday ?? 0, 'week' => $ticketsThisWeek ?? 0]) }}</div>
+                <div class="dashboard-metric-value">{{ $totalTickets ?? 0 }}</div>
+                <div class="dashboard-metric-note">{{ __(':today today / :week this week', ['today' => $ticketsToday ?? 0, 'week' => $ticketsThisWeek ?? 0]) }}</div>
             </div>
         </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-        <div class="card">
+        <div class="card dashboard-metric">
             <div class="card-body">
-                <div class="subheader">{{ __('Open Tickets') }}</div>
-                <div class="h1 mb-1">{{ $openTickets ?? 0 }}</div>
-                <div class="text-muted small">{{ __(':pending pending / :unassigned unassigned', ['pending' => $pendingTickets ?? 0, 'unassigned' => $unassignedTickets ?? 0]) }}</div>
+                <div class="dashboard-metric-head">
+                    <div class="dashboard-metric-label">{{ __('Open Tickets') }}</div>
+                    <span class="dashboard-metric-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                </div>
+                <div class="dashboard-metric-value">{{ $openTickets ?? 0 }}</div>
+                <div class="dashboard-metric-note">{{ __(':pending pending / :unassigned unassigned', ['pending' => $pendingTickets ?? 0, 'unassigned' => $unassignedTickets ?? 0]) }}</div>
             </div>
         </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-        <div class="card">
+        <div class="card dashboard-metric">
             <div class="card-body">
-                <div class="subheader">{{ __('Avg First Response') }}</div>
-                <div class="h1 mb-1">{{ $avgResponse ?? '—' }}</div>
-                <div class="text-muted small">{{ __('Avg resolution: :time', ['time' => $avgResolution ?? '—']) }}</div>
+                <div class="dashboard-metric-head">
+                    <div class="dashboard-metric-label">{{ __('Avg First Response') }}</div>
+                    <span class="dashboard-metric-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg>
+                    </span>
+                </div>
+                <div class="dashboard-metric-value">{{ $avgResponse ?? '—' }}</div>
+                <div class="dashboard-metric-note">{{ __('Avg resolution: :time', ['time' => $avgResolution ?? '—']) }}</div>
             </div>
         </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-        <div class="card">
+        <div class="card dashboard-metric">
             <div class="card-body">
-                <div class="subheader">{{ __('SLA Compliance') }}</div>
-                <div class="h1 mb-1">{{ $slaCompliance ?? '—' }}</div>
-                <div class="text-muted small">{{ __(':count breached / CSAT :csat', ['count' => $slaBreached ?? 0, 'csat' => $csatAvg ?? '—']) }}</div>
+                <div class="dashboard-metric-head">
+                    <div class="dashboard-metric-label">{{ __('SLA Compliance') }}</div>
+                    <span class="dashboard-metric-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+                    </span>
+                </div>
+                <div class="dashboard-metric-value">{{ $slaCompliance ?? '—' }}</div>
+                <div class="dashboard-metric-note">{{ __(':count breached / CSAT :csat', ['count' => $slaBreached ?? 0, 'csat' => $csatAvg ?? '—']) }}</div>
             </div>
         </div>
     </div>
+</div>
 
+<div class="row row-cards dashboard-chart-grid">
     <div class="col-12 col-lg-8">
-        <div class="card">
+        <div class="card dashboard-panel">
             <div class="card-header">
                 <h3 class="card-title">{{ __('Ticket Trends (14 days)') }}</h3>
             </div>
@@ -53,7 +74,7 @@
         </div>
     </div>
     <div class="col-12 col-lg-4">
-        <div class="card">
+        <div class="card dashboard-panel">
             <div class="card-header">
                 <h3 class="card-title">{{ __('Tickets by Status') }}</h3>
             </div>
@@ -64,7 +85,7 @@
     </div>
 
     <div class="col-12 col-lg-6">
-        <div class="card">
+        <div class="card dashboard-panel">
             <div class="card-header">
                 <h3 class="card-title">{{ __('Recent Tickets') }}</h3>
                 <div class="card-actions">
@@ -106,7 +127,7 @@
     </div>
 
     <div class="col-12 col-lg-6">
-        <div class="card">
+        <div class="card dashboard-panel">
             <div class="card-header">
                 <h3 class="card-title">{{ __('Agent Workload') }}</h3>
                 <div class="card-actions">
@@ -138,7 +159,7 @@
 
         <div class="row row-cards mt-3">
             <div class="col-md-6">
-                <div class="card h-100">
+                <div class="card dashboard-panel h-100">
                     <div class="card-header"><h3 class="card-title">{{ __('SLA At Risk') }}</h3></div>
                     <div class="list-group list-group-flush">
                         @forelse($slaAtRisk ?? [] as $ticket)
@@ -155,7 +176,7 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="card h-100">
+                <div class="card dashboard-panel h-100">
                     <div class="card-header"><h3 class="card-title">{{ __('SLA Breached') }}</h3></div>
                     <div class="list-group list-group-flush">
                         @forelse($slaBreachedTop ?? [] as $ticket)
@@ -173,7 +194,7 @@
             </div>
         </div>
 
-        <div class="card mt-3">
+        <div class="card dashboard-panel mt-3">
             <div class="card-header">
                 <h3 class="card-title">{{ __('Recent Users') }}</h3>
                 <div class="card-actions">
@@ -213,34 +234,62 @@
         </div>
     </div>
 </div>
+</div>
 
 <script>
 (function () {
-    if (typeof window.ApexCharts === 'undefined') return;
+    function renderCharts() {
+        if (typeof window.ApexCharts === 'undefined') return;
 
-    var trendsEl = document.querySelector('#chart-trends');
-    if (trendsEl) {
-        new window.ApexCharts(trendsEl, {
-            chart: { type: 'area', height: 240, toolbar: { show: false }, fontFamily: 'inherit' },
-            series: [{ name: '{{ __('Tickets') }}', data: @json(($ticketTrends ?? ['values' => []])['values'] ?? []) }],
-            xaxis: { categories: @json(($ticketTrends ?? ['labels' => []])['labels'] ?? []) },
-            stroke: { curve: 'smooth', width: 2 },
-            dataLabels: { enabled: false },
-            colors: ['#066fd1'],
-            grid: { strokeDashArray: 4 },
-        }).render();
+        var styles = getComputedStyle(document.documentElement);
+        var accent = styles.getPropertyValue('--tblr-primary').trim() || '#547a62';
+        var muted = styles.getPropertyValue('--app-muted').trim() || '#68766f';
+        var line = styles.getPropertyValue('--app-line').trim() || '#e2e9e4';
+        var theme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        var trendsEl = document.querySelector('#chart-trends');
+        if (trendsEl) {
+            new window.ApexCharts(trendsEl, {
+                chart: { type: 'area', height: 260, toolbar: { show: false }, fontFamily: 'inherit', foreColor: muted, background: 'transparent' },
+                theme: { mode: theme },
+                series: [{ name: '{{ __('Tickets') }}', data: @json(($ticketTrends ?? ['values' => []])['values'] ?? []) }],
+                xaxis: {
+                    categories: @json(($ticketTrends ?? ['labels' => []])['labels'] ?? []),
+                    axisBorder: { show: false },
+                    axisTicks: { show: false },
+                    labels: { style: { colors: muted } },
+                },
+                yaxis: { labels: { style: { colors: muted } } },
+                stroke: { curve: 'smooth', width: 2.5 },
+                dataLabels: { enabled: false },
+                colors: [accent],
+                fill: { type: 'solid', opacity: 0.1 },
+                markers: { size: 0, hover: { size: 4 } },
+                grid: { borderColor: line, strokeDashArray: 4, padding: { left: 8, right: 12 } },
+                tooltip: { theme: theme },
+            }).render();
+        }
+
+        var statusEl = document.querySelector('#chart-status');
+        if (statusEl) {
+            var byStatus = @json($byStatus ?? []);
+            new window.ApexCharts(statusEl, {
+                chart: { type: 'donut', height: 260, fontFamily: 'inherit', foreColor: muted, background: 'transparent' },
+                theme: { mode: theme },
+                series: Object.values(byStatus),
+                labels: Object.keys(byStatus).map(function (s) { return s.replace(/_/g, ' '); }),
+                colors: [accent, '#7f9a87', '#d2ad71', '#c57b70', '#8e9ba1'],
+                legend: { position: 'bottom', labels: { colors: muted }, fontSize: '12px' },
+                dataLabels: { enabled: true, style: { fontSize: '11px', fontWeight: 700 } },
+                stroke: { width: 3, colors: [getComputedStyle(document.documentElement).getPropertyValue('--app-surface').trim()] },
+                tooltip: { theme: theme },
+            }).render();
+        }
     }
 
-    var statusEl = document.querySelector('#chart-status');
-    if (statusEl) {
-        var byStatus = @json($byStatus ?? []);
-        new window.ApexCharts(statusEl, {
-            chart: { type: 'donut', height: 240, fontFamily: 'inherit' },
-            series: Object.values(byStatus),
-            labels: Object.keys(byStatus).map(function (s) { return s.replace(/_/g, ' '); }),
-            legend: { position: 'bottom' },
-            dataLabels: { enabled: true },
-        }).render();
+    if (document.readyState === 'complete') {
+        renderCharts();
+    } else {
+        window.addEventListener('load', renderCharts, { once: true });
     }
 })();
 </script>

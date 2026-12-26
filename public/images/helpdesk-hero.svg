@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="640" viewBox="0 0 760 640" fill="none">
+    <defs>
+        <linearGradient id="halo" x1="140" y1="76" x2="653" y2="574" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#A9D2B1" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#A9D2B1" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="window" x1="110" y1="56" x2="596" y2="490" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFF"/>
+            <stop offset="1" stop-color="#F3F6F0"/>
+        </linearGradient>
+        <linearGradient id="suggestion" x1="456" y1="445" x2="678" y2="565" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#1D3829"/>
+            <stop offset="1" stop-color="#294735"/>
+        </linearGradient>
+        <filter id="window-shadow" x="6" y="12" width="734" height="534" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+            <feOffset dy="18"/>
+            <feGaussianBlur stdDeviation="18"/>
+            <feComposite in2="hardAlpha" operator="out"/>
+            <feColorMatrix values="0 0 0 0 0.02 0 0 0 0 0.08 0 0 0 0 0.04 0 0 0 0.24 0"/>
+            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+            <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+        </filter>
+        <filter id="card-shadow" x="393" y="405" width="350" height="213" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+            <feOffset dy="12"/>
+            <feGaussianBlur stdDeviation="14"/>
+            <feComposite in2="hardAlpha" operator="out"/>
+            <feColorMatrix values="0 0 0 0 0.01 0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0.3 0"/>
+            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+            <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+        </filter>
+        <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="1" fill="#A9D2B1" fill-opacity=".26"/>
+        </pattern>
+    </defs>
+
+    <circle cx="399" cy="307" r="256" fill="url(#halo)"/>
+    <circle cx="394" cy="309" r="237" stroke="#D7E8D9" stroke-opacity=".14"/>
+    <circle cx="394" cy="309" r="201" stroke="#D7E8D9" stroke-opacity=".1" stroke-dasharray="2 9"/>
+    <path d="M92 495c101 58 208 74 319 51 84-17 153-54 207-111" stroke="#B8D7BE" stroke-opacity=".18" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M120 144c34-32 73-54 117-68" stroke="#B8D7BE" stroke-opacity=".24" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="624" cy="207" r="5" fill="#E4B77D"/>
+    <circle cx="134" cy="432" r="4" fill="#A9D2B1"/>
+    <circle cx="195" cy="83" r="2" fill="#E8F0E8" fill-opacity=".8"/>
+    <rect x="591" y="115" width="83" height="83" fill="url(#dots)" opacity=".8"/>
+
+    <g filter="url(#window-shadow)">
+        <rect x="49" y="50" width="632" height="434" rx="22" fill="url(#window)"/>
+        <rect x="49.75" y="50.75" width="630.5" height="432.5" rx="21.25" stroke="#DCE5DC" stroke-width="1.5"/>
+        <path d="M71 50h588a22 22 0 0 1 22 22v31H49V72a22 22 0 0 1 22-22Z" fill="#F4F6F2"/>
+        <path d="M49 103h632" stroke="#E4EAE2"/>
+        <circle cx="73" cy="78" r="5" fill="#D6DDD5"/>
+        <circle cx="91" cy="78" r="5" fill="#D6DDD5"/>
+        <circle cx="109" cy="78" r="5" fill="#D6DDD5"/>
+        <rect x="256" y="67" width="235" height="22" rx="11" fill="#E9EDE7"/>
+        <circle cx="271" cy="78" r="4" fill="#71937A"/>
+        <path d="M282 78h110" stroke="#B6C2B5" stroke-width="4" stroke-linecap="round"/>
+        <text x="69" y="132" fill="#21402D" font-family="Manrope, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.3">HELPDESK AI</text>
+        <rect x="67" y="148" width="151" height="30" rx="9" fill="#E6EFE7"/>
+        <circle cx="83" cy="163" r="5" fill="#527B5C"/>
+        <path d="M97 163h68" stroke="#54715A" stroke-width="5" stroke-linecap="round"/>
+        <rect x="184" y="158" width="19" height="11" rx="5.5" fill="#CBDDCE"/>
+        <path d="M84 198h75" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="76" cy="198" r="4" fill="#AEBBAC"/>
+        <path d="M84 224h91" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="76" cy="224" r="4" fill="#AEBBAC"/>
+        <path d="M84 250h66" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="76" cy="250" r="4" fill="#AEBBAC"/>
+        <path d="M67 281h151" stroke="#E3E9E1"/>
+        <path d="M84 302h79" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="76" cy="302" r="4" fill="#AEBBAC"/>
+        <path d="M84 328h92" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="76" cy="328" r="4" fill="#AEBBAC"/>
+        <path d="M84 354h61" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="76" cy="354" r="4" fill="#AEBBAC"/>
+        <circle cx="88" cy="430" r="15" fill="#DDE9DF"/>
+        <path d="M84 430h8m-4-4v8" stroke="#527B5C" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M218 103v381" stroke="#E4EAE2"/>
+
+        <path d="M244 132h124" stroke="#263E2D" stroke-width="7" stroke-linecap="round"/>
+        <rect x="598" y="119" width="57" height="25" rx="12.5" fill="#E3EFE5"/>
+        <circle cx="611" cy="131.5" r="3" fill="#4C7C58"/>
+        <path d="M621 132h22" stroke="#4C7C58" stroke-width="4" stroke-linecap="round"/>
+        <path d="M245 158h75" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+
+        <circle cx="263" cy="197" r="15" fill="#E7D7C8"/>
+        <text x="255" y="201" fill="#715A49" font-family="Manrope, Arial, sans-serif" font-size="9" font-weight="700">MR</text>
+        <path d="M290 190h139" stroke="#415744" stroke-width="5" stroke-linecap="round"/>
+        <path d="M290 205h86" stroke="#A8B5A8" stroke-width="4" stroke-linecap="round"/>
+        <path d="M627 194h18" stroke="#B4C0B4" stroke-width="4" stroke-linecap="round"/>
+        <path d="M244 224h412" stroke="#E5EAE3"/>
+
+        <rect x="252" y="243" width="284" height="52" rx="13" fill="#F0F4EF"/>
+        <circle cx="270" cy="260" r="4" fill="#A5B5A5"/>
+        <path d="M282 260h205" stroke="#879988" stroke-width="4" stroke-linecap="round"/>
+        <path d="M270 276h158" stroke="#C1CCC0" stroke-width="4" stroke-linecap="round"/>
+        <rect x="383" y="307" width="273" height="57" rx="13" fill="#E1EEE3"/>
+        <circle cx="402" cy="325" r="4" fill="#6F9476"/>
+        <path d="M414 325h212" stroke="#66826A" stroke-width="4" stroke-linecap="round"/>
+        <path d="M402 343h152" stroke="#9EB4A0" stroke-width="4" stroke-linecap="round"/>
+        <rect x="252" y="375" width="312" height="49" rx="13" fill="#F0F4EF"/>
+        <circle cx="270" cy="392" r="4" fill="#A5B5A5"/>
+        <path d="M282 392h219" stroke="#879988" stroke-width="4" stroke-linecap="round"/>
+        <path d="M270 408h175" stroke="#C1CCC0" stroke-width="4" stroke-linecap="round"/>
+
+        <rect x="244" y="442" width="412" height="24" rx="12" fill="#FFF" stroke="#E0E7DF"/>
+        <circle cx="260" cy="454" r="5" fill="#A9D2B1"/>
+        <path d="M274 454h157" stroke="#B9C4B8" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="636" cy="454" r="8" fill="#477451"/>
+        <path d="m633 454 2 2 4-4" stroke="#FFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g filter="url(#card-shadow)">
+        <rect x="425" y="431" width="290" height="150" rx="19" fill="url(#suggestion)"/>
+        <rect x="425.75" y="431.75" width="288.5" height="148.5" rx="18.25" stroke="#A8C9AE" stroke-opacity=".3" stroke-width="1.5"/>
+        <rect x="445" y="451" width="28" height="28" rx="9" fill="#A9D2B1" fill-opacity=".18"/>
+        <path d="m459 456 1.8 4.2 4.2 1.8-4.2 1.8L459 468l-1.8-4.2L453 462l4.2-1.8L459 456Z" fill="#C5E4CA"/>
+        <text x="482" y="462" fill="#E3F0E5" font-family="Manrope, Arial, sans-serif" font-size="11" font-weight="700">AI REPLY SUGGESTION</text>
+        <path d="M446 499h227" stroke="#E8F0E8" stroke-opacity=".72" stroke-width="4" stroke-linecap="round"/>
+        <path d="M446 515h199" stroke="#E8F0E8" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+        <path d="M446 531h168" stroke="#E8F0E8" stroke-opacity=".42" stroke-width="4" stroke-linecap="round"/>
+        <rect x="445" y="548" width="80" height="19" rx="9.5" fill="#A9D2B1"/>
+        <path d="M459 557.5h51" stroke="#1D3829" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="681" cy="459" r="4" fill="#E4B77D"/>
+    </g>
+
+    <g>
+        <rect x="53" y="501" width="192" height="67" rx="16" fill="#F4F7F1" fill-opacity=".97"/>
+        <rect x="53.75" y="501.75" width="190.5" height="65.5" rx="15.25" stroke="#DCE8DC" stroke-width="1.5"/>
+        <circle cx="82" cy="534" r="15" fill="#E2EEE3"/>
+        <path d="m76 534 4 4 8-9" stroke="#4E7958" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M108 527h99" stroke="#46634A" stroke-width="5" stroke-linecap="round"/>
+        <path d="M108 542h65" stroke="#B0BCAF" stroke-width="4" stroke-linecap="round"/>
+    </g>
+</svg>

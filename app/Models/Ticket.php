@@ -61,8 +61,8 @@ class Ticket extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('dashboard:stats:v2'));
-        static::deleted(fn () => Cache::forget('dashboard:stats:v2'));
+        static::saved(fn () => Cache::forget('dashboard:stats:v3'));
+        static::deleted(fn () => Cache::forget('dashboard:stats:v3'));
 
         static::saving(function (Ticket $ticket) {
             if (! $ticket->isDirty('status')) {

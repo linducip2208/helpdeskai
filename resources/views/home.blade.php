@@ -15,10 +15,10 @@
     <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="app-shell app-shell-public d-flex flex-column min-vh-100">
 
     <!-- Public Navbar -->
-    <header class="navbar navbar-expand-md d-print-none" data-bs-theme="dark" style="background-color: #1a2234;">
+    <header class="navbar navbar-expand-md d-print-none public-navbar" data-bs-theme="dark">
         <div class="container-xl" x-data="{ open: false }">
             <button class="navbar-toggler" type="button" @click="open = !open" aria-label="{{ __('Toggle navigation') }}">
                 <span class="navbar-toggler-icon"></span>
@@ -65,35 +65,38 @@
     </header>
 
     <!-- Hero Section -->
-    <section class="text-white" data-bs-theme="dark" style="background-color: #1a2234;">
-        <div class="container-xl py-5 py-md-6 text-center" style="padding-top: 5rem !important; padding-bottom: 5rem !important;">
-            <div class="row justify-content-center">
-                <div class="col-lg-9">
-                    <h1 class="display-4 fw-bold mb-4">{{ __('AI-Powered Customer Support') }}</h1>
-                    <p class="fs-3 text-white-50 mb-5">
+    <section class="public-hero text-white" data-bs-theme="dark">
+        <div class="container-xl public-hero-grid">
+            <div class="public-hero-copy">
+                    <h1>{{ __('AI-Powered Customer Support') }}</h1>
+                    <p>
                         {{ __('Streamline your customer service with intelligent ticket management, automated responses, and real-time AI assistance.') }}
                         {{ __('Deliver faster, smarter support at scale.') }}
                     </p>
-                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                    <div class="public-hero-actions">
                         <a href="{{ route('register') }}" class="btn btn-primary btn-lg">
                             {{ __('Get Started Free') }}
                             <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                         </a>
                         <a href="#features" class="btn btn-ghost-light btn-lg">{{ __('View Features') }}</a>
                     </div>
-                </div>
+            </div>
+            <div class="public-hero-visual">
+                <img src="{{ asset('images/helpdesk-hero.svg') }}"
+                     alt="{{ __('A preview of the HelpDesk AI inbox with customer conversations and an AI reply suggestion.') }}"
+                     width="760" height="640" fetchpriority="high">
             </div>
         </div>
     </section>
 
     <!-- Features Section -->
-    <section id="features" class="py-5">
+    <section id="features" class="py-5 public-features">
         <div class="container-xl">
-            <div class="text-center mb-5">
+            <div class="public-section-heading">
                 <h2 class="display-6 fw-bold mb-3">{{ __('Everything You Need') }}</h2>
                 <p class="text-muted fs-3">{{ __('Powerful tools to manage, automate, and optimize your customer support operations.') }}</p>
             </div>
-            <div class="row row-cards">
+            <div class="row row-cards public-feature-grid">
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100">
                         <div class="card-body">
@@ -165,7 +168,7 @@
     </section>
 
     <!-- Tech Stack Section -->
-    <section class="py-5 bg-surface-secondary">
+    <section class="py-5 public-tech">
         <div class="container-xl">
             <div class="text-center mb-4">
                 <h2 class="display-6 fw-bold mb-3">{{ __('Built With Modern Technology') }}</h2>
@@ -189,7 +192,7 @@
     </section>
 
     <!-- Quick Links -->
-    <section class="py-5">
+    <section class="py-5 public-resources">
         <div class="container-xl">
             <div class="text-center mb-4">
                 <h2 class="display-6 fw-bold">{{ __('Explore More') }}</h2>
@@ -225,7 +228,7 @@
     </section>
 
     <!-- CTA -->
-    <section class="py-5 text-white" data-bs-theme="dark" style="background-color: {{ brand_primary_color() }};">
+    <section class="py-5 text-white public-cta" data-bs-theme="dark">
         <div class="container-xl text-center">
             <h2 class="display-6 fw-bold mb-3">{{ __('Ready to Transform Your Support?') }}</h2>
             <p class="fs-3 mb-4">{{ __('Join thousands of teams using HelpDesk AI to deliver exceptional customer experiences.') }}</p>
@@ -243,7 +246,7 @@
             <div class="modal-dialog modal-dialog-centered" role="document" @click.outside="close()">
                 <div class="modal-content overflow-hidden">
                     <button @click="close()" aria-label="{{ __('Close') }}" class="btn-close position-absolute top-0 end-0 m-3"></button>
-                    <div class="text-white text-center px-4 py-4" data-bs-theme="dark" style="background-color: #4a4ac3;">
+                    <div class="text-white text-center px-4 py-4" data-bs-theme="dark" style="background-color: var(--tblr-primary);">
                         <h3 class="fw-bold mb-1">Source Code Dijual</h3>
                         <p class="mb-0 small">HelpDesk AI — Laravel + Tabler + AI</p>
                     </div>
@@ -271,7 +274,7 @@
     </div>
 
     <!-- Footer -->
-    <footer class="footer footer-transparent mt-auto">
+    <footer class="footer footer-transparent public-footer mt-auto">
         <div class="container-xl">
             <div class="row">
                 <div class="col-md-3 mb-3">

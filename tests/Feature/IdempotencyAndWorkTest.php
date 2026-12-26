@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Department;
 use App\Models\Ticket;
+use App\Models\Todo;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,7 +60,73 @@ class IdempotencyAndWorkTest extends TestCase
 
         $this->actingAs($agent)->get('/admin/my-work')
             ->assertOk()
-            ->assertSee('My Tickets');
+            ->assertSee('My Tickets')
+            ->assertSee('My To-do');
+    }
+
+    public function test_agents_can_manage_only_their_own_todos(): void
+    {
+        $agent = User::factory()->create();
+        $agent->assignRole('agent');
+        $otherAgent = User::factory()->create();
+        $otherAgent->assignRole('agent');
+
+        $this->actingAs($agent)
+            ->post(route('admin.my-work.todos.store'), [
+                'title' => 'Follow up with customer',
+                'description' => 'Send the requested update',
+                'due_at' => now()->addDay()->format('Y-m-d\TH:i'),
+            ])
+            ->assertRedirect();
+
+        $todo = Todo::where('user_id', $agent->id)->firstOrFail();
+        $this->assertSame('pending', $todo->status);
+
+        $this->actingAs($agent)
+            ->patch(route('admin.my-work.todos.update', $todo), [
+                'title' => $todo->title,
+                'description' => $todo->description,
+                'due_at' => $todo->due_at?->format('Y-m-d\TH:i'),
+                'status' => 'in_progress',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('todos', [
+            'id' => $todo->id,
+            'user_id' => $agent->id,
+            'status' => 'in_progress',
+            'completed_at' => null,
+        ]);
+
+        $this->actingAs($otherAgent)
+            ->patch(route('admin.my-work.todos.update', $todo), [
+                'title' => $todo->title,
+                'status' => 'done',
+            ])
+            ->assertNotFound();
+
+        $this->actingAs($agent)
+            ->patch(route('admin.my-work.todos.update', $todo), [
+                'title' => $todo->title,
+                'description' => $todo->description,
+                'due_at' => $todo->due_at?->format('Y-m-d\TH:i'),
+                'status' => 'done',
+            ])
+            ->assertRedirect();
+
+        $this->assertNotNull($todo->fresh()->completed_at);
+
+        $this->actingAs($otherAgent)
+            ->delete(route('admin.my-work.todos.destroy', $todo))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('todos', ['id' => $todo->id]);
+
+        $this->actingAs($agent)
+            ->delete(route('admin.my-work.todos.destroy', $todo))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('todos', ['id' => $todo->id]);
     }
 
     public function test_dashboard_shows_sla_sections(): void

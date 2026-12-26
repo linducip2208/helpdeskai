@@ -1,41 +1,59 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="page-title">{{ __('Dashboard') }}</h2>
+        <div class="customer-page-heading">
+            <div>
+                <p class="customer-page-kicker">{{ __('Support Inbox') }}</p>
+                <h2 class="page-title mb-0">{{ __('Dashboard') }}</h2>
+            </div>
+            <a href="{{ route('user.tickets.create') }}" class="btn btn-primary">{{ __('New Ticket') }}</a>
+        </div>
     </x-slot>
 
-    <div class="row row-cards mb-3">
+    <div class="row row-cards customer-metrics mb-3">
         <div class="col-12 col-md-4">
-            <div class="card">
+            <div class="card dashboard-metric">
                 <div class="card-body">
-                    <div class="text-secondary">Open Tickets</div>
-                    <div class="fs-1 fw-bold text-yellow">{{ $stats['open_tickets'] ?? 0 }}</div>
+                    <div class="dashboard-metric-head">
+                        <div class="dashboard-metric-label">{{ __('Open Tickets') }}</div>
+                        <span class="dashboard-metric-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        </span>
+                    </div>
+                    <div class="dashboard-metric-value">{{ $stats['open_tickets'] ?? 0 }}</div>
                 </div>
             </div>
         </div>
         <div class="col-12 col-md-4">
-            <div class="card">
+            <div class="card dashboard-metric">
                 <div class="card-body">
-                    <div class="text-secondary">Total Tickets</div>
-                    <div class="fs-1 fw-bold text-primary">{{ $stats['total_tickets'] ?? 0 }}</div>
+                    <div class="dashboard-metric-head">
+                        <div class="dashboard-metric-label">{{ __('Total Tickets') }}</div>
+                        <span class="dashboard-metric-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H6a2 2 0 01-2-2V5a2 2 0 012-2h1z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>
+                        </span>
+                    </div>
+                    <div class="dashboard-metric-value">{{ $stats['total_tickets'] ?? 0 }}</div>
                 </div>
             </div>
         </div>
         <div class="col-12 col-md-4">
-            <div class="card">
+            <div class="card dashboard-metric">
                 <div class="card-body">
-                    <div class="text-secondary">Resolved</div>
-                    <div class="fs-1 fw-bold text-success">{{ $stats['resolved_tickets'] ?? 0 }}</div>
+                    <div class="dashboard-metric-head">
+                        <div class="dashboard-metric-label">{{ __('Resolved') }}</div>
+                        <span class="dashboard-metric-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+                        </span>
+                    </div>
+                    <div class="dashboard-metric-value">{{ $stats['resolved_tickets'] ?? 0 }}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card">
+    <div class="card customer-ticket-panel">
         <div class="card-header">
-            <h3 class="card-title">Recent Tickets</h3>
-            <div class="card-actions">
-                <a href="{{ route('user.tickets.create') }}" class="btn btn-primary btn-sm">New Ticket</a>
-            </div>
+            <h3 class="card-title">{{ __('Recent Tickets') }}</h3>
         </div>
         <div class="card-body">
             @if(isset($recentTickets) && count($recentTickets) > 0)
@@ -49,18 +67,14 @@
                             default => 'bg-secondary-lt',
                         };
                     @endphp
-                    <a href="{{ route('user.tickets.show', $ticket) }}" class="card card-link mb-2">
-                        <div class="card-body py-2">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <span>{{ $ticket->subject }}</span>
-                                    <span class="badge {{ $statusClass }} ms-2">
-                                        {{ ucfirst(str_replace('_', ' ', $st)) }}
-                                    </span>
-                                </div>
-                                <span class="text-secondary small">{{ $ticket->created_at->diffForHumans() }}</span>
-                            </div>
+                    <a href="{{ route('user.tickets.show', $ticket) }}" class="customer-ticket-row">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="customer-ticket-subject">{{ $ticket->subject }}</span>
+                            <span class="badge {{ $statusClass }}">
+                                {{ ucfirst(str_replace('_', ' ', $st)) }}
+                            </span>
                         </div>
+                        <span class="customer-ticket-date">{{ $ticket->created_at->diffForHumans() }}</span>
                     </a>
                 @endforeach
             @else

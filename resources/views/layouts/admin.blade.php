@@ -17,7 +17,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="app-shell app-shell-admin">
 <a href="#main-content" class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index: 1090;">{{ __('Skip to main content') }}</a>
 <div class="page" x-data="{ mobileOpen: false, openDropdown: null }">
 
@@ -173,7 +173,7 @@
 @endphp
 
     {{-- Sidebar --}}
-    <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <aside class="navbar navbar-vertical navbar-expand-lg admin-sidebar" data-bs-theme="dark">
         <div class="container-fluid">
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
                 <span class="navbar-toggler-icon"></span>
@@ -187,7 +187,7 @@
             <div class="collapse navbar-collapse" id="sidebar-menu">
                 <ul class="navbar-nav pt-lg-3">
                     @foreach($sections as $sectionName => $items)
-                        <li class="nav-item mt-2">
+                        <li class="nav-item nav-section">
                             <span class="nav-link text-uppercase text-muted small fw-bold">{{ $sectionName }}</span>
                         </li>
                         @foreach($items as $item)
@@ -226,11 +226,8 @@
         @endif
 
         {{-- Topbar --}}
-        <header class="navbar navbar-expand-md d-print-none">
+        <header class="navbar navbar-expand-md d-print-none admin-topbar">
             <div class="container-xl">
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
                 <div class="navbar-nav flex-row order-md-last ms-auto">
                     <div class="nav-item d-flex align-items-center me-1">
                         <button type="button" onclick="toggleTheme()" class="btn btn-ghost-secondary btn-icon" title="{{ __('Toggle dark mode') }}" aria-label="{{ __('Toggle dark mode') }}">
@@ -303,7 +300,7 @@
         </header>
 
         <div class="page-wrapper">
-            <div class="page-header d-print-none">
+            <div class="page-header d-print-none admin-page-header">
                 <div class="container-xl">
                     <div class="row g-2 align-items-center">
                         <div class="col">
@@ -318,7 +315,7 @@
                     </div>
                 </div>
             </div>
-            <div class="page-body" id="main-content" tabindex="-1">
+            <div class="page-body admin-page-body" id="main-content" tabindex="-1">
                 <div class="container-xl">
                     @if(session('success'))
                         <div class="alert alert-success alert-dismissible" role="alert">

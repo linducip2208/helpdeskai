@@ -171,6 +171,9 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/stats', [AdminDashboardController::class, 'stats'])->name('dashboard.stats');
     Route::get('/my-work', [MyWorkController::class, 'index'])->name('my-work.index')->middleware('permission:tickets.view');
+    Route::post('/my-work/todos', [MyWorkController::class, 'storeTodo'])->name('my-work.todos.store')->middleware('permission:tickets.view');
+    Route::patch('/my-work/todos/{todo}', [MyWorkController::class, 'updateTodo'])->name('my-work.todos.update')->middleware('permission:tickets.view');
+    Route::delete('/my-work/todos/{todo}', [MyWorkController::class, 'destroyTodo'])->name('my-work.todos.destroy')->middleware('permission:tickets.view');
 
     Route::get('/tickets', [AdminTicketController::class, 'index'])->name('tickets.index')->middleware('permission:tickets.view');
     Route::get('/tickets/kanban', [AdminTicketController::class, 'kanban'])->name('tickets.kanban')->middleware('permission:tickets.view');
