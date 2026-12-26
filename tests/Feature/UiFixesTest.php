@@ -38,7 +38,11 @@ class UiFixesTest extends TestCase
         $home = $this->get('/')->assertOk();
         $home->assertSee('Nanti saja');
         $home->assertSee('images/helpdesk-hero.svg');
-        $home->assertSee('A preview of the HelpDesk AI inbox', false);
+        $home->assertSee('A HelpDesk AI dashboard preview', false);
+        $home->assertSee('rel="manifest"', false);
+        $home->assertSee('rel="apple-touch-icon"', false);
+        $home->assertSee("navigator.serviceWorker.register('/sw.js')", false);
+        $home->assertSee('id="features"', false);
         $home->assertSee(':class="{ \'show d-block\': open }"', false);
 
         $admin = $this->admin();

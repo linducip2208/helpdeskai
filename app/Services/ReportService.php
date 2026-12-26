@@ -74,6 +74,7 @@ class ReportService
         $aiLogs = AiUsageLog::whereBetween('created_at', [$from, $to]);
         $aiCalls = (clone $aiLogs)->count();
         $aiCost = (float) (clone $aiLogs)->sum('cost_estimated');
+        $satisfaction = (clone $base)->whereNotNull('satisfaction_rating')->avg('satisfaction_rating');
 
         $automationFired = ActivityLog::where('action', 'automation_fired')
             ->whereBetween('created_at', [$from, $to])
@@ -91,7 +92,7 @@ class ReportService
             'sla_compliance' => $due > 0 ? round((($due - $breached) / $due) * 100, 1) : null,
             'avg_first_response' => $this->formatDuration($this->avgMinutes($from, $to, 'first_response_at')),
             'avg_resolution' => $this->formatDuration($this->avgMinutes($from, $to, 'resolved_at')),
-            'satisfaction_avg' => round((float) (clone $base)->whereNotNull('satisfaction_rating')->avg('satisfaction_rating'), 1),
+            'satisfaction_avg' => $satisfaction !== null ? round((float) $satisfaction, 1) : null,
             'reopened_tickets' => $reopened,
             'ai_calls' => $aiCalls,
             'ai_cost' => round($aiCost, 4),

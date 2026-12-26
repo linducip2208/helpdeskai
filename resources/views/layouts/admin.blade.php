@@ -8,7 +8,7 @@
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="{{ brand_primary_color() }}">
     <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
-    <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
     <script>
         try {
@@ -299,7 +299,6 @@
             </div>
         </header>
 
-        <div class="page-wrapper">
             <div class="page-header d-print-none admin-page-header">
                 <div class="container-xl">
                     <div class="row g-2 align-items-center">
@@ -341,7 +340,6 @@
                     @yield('content')
                 </div>
             </div>
-        </div>
     </div>
 </div>
 

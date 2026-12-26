@@ -271,4 +271,7 @@
     }).render();
 })();
 </script>
+@push('scripts')
+    @vite('resources/js/admin-analytics.js')
+@endpush
 @endsection

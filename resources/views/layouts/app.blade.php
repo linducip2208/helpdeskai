@@ -10,7 +10,7 @@
         <link rel="manifest" href="/manifest.json">
         <meta name="theme-color" content="{{ brand_primary_color() }}">
         <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg">
-        <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
         <link rel="alternate" type="application/rss+xml" title="{{ brand_name() }} Blog" href="{{ url('/blog/feed.xml') }}">
         <style>:root { --tblr-primary: {{ brand_primary_color() }}; }</style>
 

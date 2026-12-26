@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Department;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\ReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\BypassesPairing;
 use Tests\TestCase;
@@ -67,5 +68,12 @@ class CsatTest extends TestCase
         $this->actingAs($stranger)->post('/tickets/'.$resolved->id.'/rate', [
             'satisfaction_rating' => 5,
         ])->assertForbidden();
+    }
+
+    public function test_report_overview_uses_null_when_no_satisfaction_ratings_exist(): void
+    {
+        $overview = app(ReportService::class)->overview();
+
+        $this->assertNull($overview['satisfaction_avg']);
     }
 }

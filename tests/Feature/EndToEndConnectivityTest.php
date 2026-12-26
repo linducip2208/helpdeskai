@@ -124,5 +124,11 @@ class EndToEndConnectivityTest extends TestCase
         $this->assertFileExists(public_path('sw.js'));
         $this->assertFileExists(public_path('offline.html'));
         $this->assertFileExists(public_path('icons/icon-192.svg'));
+        $this->assertFileExists(public_path('icons/icon-192.png'));
+        $this->assertFileExists(public_path('icons/icon-512.png'));
+        $this->assertFileExists(public_path('icons/apple-touch-icon.png'));
+
+        $manifest = json_decode(file_get_contents(public_path('manifest.json')), true);
+        $this->assertSame('/', $manifest['start_url']);
     }
 }
