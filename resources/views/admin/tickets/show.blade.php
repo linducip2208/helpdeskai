@@ -294,7 +294,6 @@
             }
             const btn = document.getElementById('ai-suggest-btn');
             const label = document.getElementById('ai-suggest-label');
-            const body = document.getElementById('reply-body');
             const err = document.getElementById('ai-suggest-error');
             if (!btn) return;
             btn.addEventListener('click', async () => {

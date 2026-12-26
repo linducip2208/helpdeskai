@@ -18,6 +18,28 @@ use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
+    public function index(Request $request): View
+    {
+        abort_unless($request->user()->can('customers.view'), 403);
+
+        $customers = User::role('customer')
+            ->when($request->search, fn ($q) => $q->where(function ($q) use ($request) {
+                $q->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('email', 'like', "%{$request->search}%");
+            }))
+            ->withCount([
+                'tickets as tickets_count',
+                'tickets as open_tickets_count' => fn ($q) => $q->whereNotIn('status', [TicketStatus::Resolved->value, TicketStatus::Closed->value]),
+            ])
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('admin.customers.index', [
+            'customers' => $customers,
+        ]);
+    }
+
     public function show(Request $request, User $customer): View
     {
         abort_unless($request->user()->can('customers.view'), 403);

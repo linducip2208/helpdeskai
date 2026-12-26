@@ -15,7 +15,7 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $stats = Cache::remember('dashboard:stats', 120, fn () => $this->getStats());
+        $stats = Cache::remember('dashboard:stats:v2', 120, fn () => $this->getStats());
 
         return view('admin.dashboard', [
             'totalTickets' => $stats['total_tickets'],

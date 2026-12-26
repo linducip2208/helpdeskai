@@ -4,8 +4,8 @@
 
 ## 1. Version
 
-- [ ] `VERSION` berisi versi rilis (saat ini `1.5.0`) 
-- [ ] `config/helpdesk.php` → `'version'` sama dengan isi `VERSION` (`1.5.0`)
+- [ ] `VERSION` berisi versi rilis (saat ini `1.5.1`) 
+- [ ] `config/helpdesk.php` → `'version'` sama dengan isi `VERSION` (`1.5.1`)
 - [ ] `docs/12-CHANGELOG.md` memiliki entri untuk versi ini
 - [ ] `/health` menampilkan versi yang benar (dibaca dari file `VERSION`)
 

@@ -47,7 +47,7 @@ class TicketController extends Controller
             'departments' => Department::where('is_active', true)->get(),
             'categories' => Category::where('is_active', true)->get(),
             'customFields' => app(CustomFieldService::class)->forDepartment(null),
-            'fieldsUrl' => route('tickets.fields'),
+            'fieldsUrl' => route('user.tickets.fields'),
         ]);
     }
 
@@ -84,7 +84,7 @@ class TicketController extends Controller
         $validated['custom_fields'] = $custom->extract($request->integer('department_id') ?: null, $validated);
         $ticket = $this->ticketService->createTicket($validated);
 
-        return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket created.');
+        return redirect()->route('user.tickets.show', $ticket)->with('success', 'Ticket created.');
     }
 
     public function show(Ticket $ticket): View

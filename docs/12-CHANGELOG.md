@@ -1,5 +1,15 @@
 # 12 — Changelog
 
+## 1.5.1 (2026-12-26) - UI fixes: buttons, modals, command palette, dead admin links
+
+- Fixed home "Nanti saja" popup: Tabler `.d-block` (with `!important`) overrode Alpine `x-show` display none; modal visibility now uses `:class="{ 'show d-block': open }"` on home popup, command palette, and `<x-modal>`.
+- Fixed command palette Ctrl+K: `init()` was called twice (Alpine auto-init + `x-init="init()"`), so keydown toggled open+close simultaneously; removed duplicate `x-init`, added overlay click-to-close and correct input focus.
+- Fixed ticket detail JS: duplicate `const body` in the same IIFE broke canned-response and AI Suggest buttons (SyntaxError); fixed customer ticket creation form/redirect route names (`user.tickets.fields` / `user.tickets.show`).
+- Added missing admin pages referenced by sidebar: **Roles** (`/admin/roles`, Spatie permission editor, custom role create/delete with core roles protected), **Failed Searches** (`/admin/kb-analytics/failed`), **Customers** (`/admin/customers`, searchable list with ticket counts).
+- Fixed admin dashboard 500 from stale cached `agent_workload` shape (versioned cache key `dashboard:stats:v2`).
+- Local runtime sync: new migrations applied, `RolesAndPermissionsSeeder` re-run (43 permissions local), caches cleared.
+- Verified: 220 tests / 836 assertions ALL PASS, Pint clean, PHPStan level 2 = 0 errors, headless Chrome crawl of 70+ pages/buttons (zero JS errors).
+
 ## 1.5.0 (2026-12-26) - Round 6: predictive SLA, KB gap detection, whitelabel branding
 
 - Predictive SLA (`ticket.predict`): `PredictTicketSla` job dispatched after ticket creation (when feature configured) stores `ai_sla_prediction` and applies `sla_due_at = created_at + minutes` when confidence >= threshold; manual endpoint `POST /admin/tickets/{ticket}/ai-predict-sla`.

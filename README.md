@@ -119,7 +119,7 @@ Set `METRICS_TOKEN` and scrape `GET /metrics` with `Authorization: Bearer <token
 ## Testing
 
 ```bash
-php artisan test            # 214 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email/SMS piping, SLA, reports, API keys, security, inbox ops, chat, approvals, predictive SLA, KB gaps, branding
+php artisan test            # 220 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email/SMS piping, SLA, reports, API keys, security, inbox ops, chat, approvals, predictive SLA, KB gaps, branding, UI fixes
 vendor/bin/pint --test      # code style (Laravel preset)
 npm run build               # frontend bundle must succeed
 ```

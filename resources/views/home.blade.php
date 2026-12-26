@@ -239,7 +239,7 @@
     <!-- Sell Source Code Popup (shown once per visitor via localStorage) -->
     <div x-data="sellPopup()" x-init="maybeOpen()" x-cloak>
         <div x-show="open" x-transition.opacity @keydown.escape.window="close()"
-             class="modal modal-blur fade show d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,.5);">
+             class="modal modal-blur fade" :class="{ 'show d-block': open }" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,.5);">
             <div class="modal-dialog modal-dialog-centered" role="document" @click.outside="close()">
                 <div class="modal-content overflow-hidden">
                     <button @click="close()" aria-label="{{ __('Close') }}" class="btn-close position-absolute top-0 end-0 m-3"></button>

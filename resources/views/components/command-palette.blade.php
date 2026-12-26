@@ -1,5 +1,5 @@
-<div x-data="commandPalette()" x-init="init()" x-cloak>
-    <div x-show="open" x-transition.opacity class="modal modal-blur fade show d-block" tabindex="-1" role="dialog" aria-label="{{ __('Command palette') }}" @keydown.escape.window="close()">
+<div x-data="commandPalette()" x-cloak>
+    <div x-show="open" x-transition.opacity class="modal modal-blur fade" :class="{ 'show d-block': open }" tabindex="-1" role="dialog" aria-label="{{ __('Command palette') }}" style="background-color: rgba(0,0,0,.5);" @keydown.escape.window="close()" @click.self="close()">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-body">
@@ -35,7 +35,7 @@ function commandPalette() {
                 }
             });
         },
-        openPalette() { this.open = true; this.q = ''; this.items = this.commands(); this.active = 0; setTimeout(() => document.querySelector('[x-data] input'), 0); },
+        openPalette() { this.open = true; this.q = ''; this.items = this.commands(); this.active = 0; setTimeout(() => document.querySelector('[x-data="commandPalette()"] input')?.focus(), 0); },
         close() { this.open = false; },
         commands() {
             return [

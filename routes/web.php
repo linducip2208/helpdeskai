@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\IncidentController;
+use App\Http\Controllers\Admin\KbAnalyticsController;
 use App\Http\Controllers\Admin\KbGapController;
 use App\Http\Controllers\Admin\KnowledgeArticleController as AdminKnowledgeController;
 use App\Http\Controllers\Admin\KnowledgeCategoryController;
@@ -40,6 +41,7 @@ use App\Http\Controllers\Admin\ProblemController;
 use App\Http\Controllers\Admin\PushSubscriptionController as AdminPushSubscriptionController;
 use App\Http\Controllers\Admin\QualityController;
 use App\Http\Controllers\Admin\QueueController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SavedViewController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SeoMetaController;
@@ -213,6 +215,11 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::resource('custom-fields', TicketCustomFieldController::class)->except(['show'])->middleware('permission:custom_fields.manage');
     Route::get('/users/bulk-email', [BulkEmailController::class, 'index'])->name('users.bulk-email')->middleware('permission:manage_users');
     Route::post('/users/bulk-email', [BulkEmailController::class, 'send'])->name('users.bulk-email.send')->middleware('permission:manage_users');
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index')->middleware('permission:manage_users');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store')->middleware('permission:manage_users');
+    Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit')->middleware('permission:manage_users');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update')->middleware('permission:manage_users');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy')->middleware('permission:manage_users');
     Route::resource('users', UserController::class)->middleware('permission:manage_users');
     Route::post('/users/{user}/impersonate', [UserController::class, 'impersonate'])->name('users.impersonate')->middleware('permission:users.impersonate');
 
@@ -227,6 +234,7 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('conversations.destroy')->middleware('permission:tickets.delete');
 
     Route::get('/support/inbox', [SupportInboxController::class, 'index'])->name('support.inbox')->middleware('permission:tickets.view');
+    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index')->middleware('permission:customers.view');
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show')->middleware('permission:customers.view');
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update')->middleware('permission:manage_users');
     Route::resource('teams', TeamController::class)->except(['show'])->middleware('permission:teams.manage');
@@ -260,6 +268,7 @@ Route::middleware(['auth', 'verified', '2fa', 'staff'])->prefix('admin')->name('
     Route::get('/kb-gaps', [KbGapController::class, 'index'])->name('kb-gaps.index')->middleware('permission:manage_knowledge');
     Route::post('/kb-gaps/{gap}/dismiss', [KbGapController::class, 'dismiss'])->name('kb-gaps.dismiss')->middleware('permission:manage_knowledge');
     Route::post('/kb-gaps/{gap}/create-article', [KbGapController::class, 'createArticle'])->name('kb-gaps.create-article')->middleware('permission:manage_knowledge');
+    Route::get('/kb-analytics/failed', [KbAnalyticsController::class, 'failed'])->name('kb-analytics.failed')->middleware('permission:reports.view');
     Route::resource('knowledge-faqs', KnowledgeFaqController::class)->except(['show'])->middleware('permission:manage_knowledge');
 
     Route::resource('canned-responses', CannedResponseController::class)->except(['show'])->middleware('permission:manage_knowledge');
