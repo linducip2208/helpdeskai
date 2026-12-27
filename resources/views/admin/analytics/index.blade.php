@@ -47,6 +47,9 @@
     </div>
 </div>
 
+@php
+    $chartTrends = $trends ?? [];
+@endphp
 <div class="row row-cards mb-3">
     <div class="col-sm-6 col-lg-3">
         <div class="card"><div class="card-body">
@@ -82,7 +85,22 @@
     <div class="col-12 col-lg-8">
         <div class="card">
             <div class="card-header"><h3 class="card-title">{{ __('Created vs Resolved') }}</h3></div>
-            <div class="card-body"><div id="chart-analytics-trends" style="min-height: 240px;"></div></div>
+            <div class="card-body">
+                <div style="position: relative; height: 240px;">
+                    <canvas
+                        id="chart-analytics-trends"
+                        data-chart="{{ json_encode([
+                            'labels' => $chartTrends['labels'] ?? [],
+                            'created' => $chartTrends['created'] ?? [],
+                            'resolved' => $chartTrends['resolved'] ?? [],
+                        ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
+                        data-created-label="{{ __('Created') }}"
+                        data-resolved-label="{{ __('Resolved') }}"
+                        aria-label="{{ __('Created vs Resolved') }}"
+                        role="img"
+                    ></canvas>
+                </div>
+            </div>
         </div>
     </div>
     <div class="col-12 col-lg-4">
@@ -252,25 +270,6 @@
     </div>
 </div>
 
-<script>
-(function () {
-    if (typeof window.ApexCharts === 'undefined') return;
-    var el = document.querySelector('#chart-analytics-trends');
-    if (!el) return;
-    new window.ApexCharts(el, {
-        chart: { type: 'area', height: 240, toolbar: { show: false }, fontFamily: 'inherit' },
-        series: [
-            { name: '{{ __('Created') }}', data: @json(($trends ?? [])['created'] ?? []) },
-            { name: '{{ __('Resolved') }}', data: @json(($trends ?? [])['resolved'] ?? []) },
-        ],
-        xaxis: { categories: @json(($trends ?? [])['labels'] ?? []) },
-        stroke: { curve: 'smooth', width: 2 },
-        dataLabels: { enabled: false },
-        colors: ['#066fd1', '#2fb344'],
-        grid: { strokeDashArray: 4 },
-    }).render();
-})();
-</script>
 @push('scripts')
     @vite('resources/js/admin-analytics.js')
 @endpush

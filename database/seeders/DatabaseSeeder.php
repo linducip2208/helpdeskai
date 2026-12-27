@@ -14,9 +14,17 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             AdminUserSeeder::class,
-            ManagerUserSeeder::class,
-            AgentUserSeeder::class,
-            CustomerUserSeeder::class,
+        ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call([
+                ManagerUserSeeder::class,
+                AgentUserSeeder::class,
+                CustomerUserSeeder::class,
+            ]);
+        }
+
+        $this->call([
             DepartmentSeeder::class,
             CategorySeeder::class,
             SettingSeeder::class,
@@ -25,7 +33,10 @@ class DatabaseSeeder extends Seeder
             AiFeatureConfigSeeder::class,
             KnowledgeBaseSeeder::class,
             ServiceSeeder::class,
-            SampleTicketSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(SampleTicketSeeder::class);
+        }
     }
 }

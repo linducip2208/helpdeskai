@@ -4,10 +4,10 @@ Production setup for a Laravel + MySQL server (Ubuntu/Nginx + PHP-FPM).
 
 ## 1. Requirements
 
-- PHP 8.2+ with extensions: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `json`, `mbstring`, `openssl`, `pcre`, `pdo_mysql`, `tokenizer`, `xml`
+- PHP 8.3+ with extensions: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `json`, `mbstring`, `openssl`, `pcre`, `pdo_mysql`, `tokenizer`, `xml`, `intl`
 - MySQL 8.0+ (or MariaDB 10.6+)
 - Composer 2
-- Node.js 18+ (build assets)
+- Node.js 20+ (build assets)
 - Nginx + PHP-FPM
 - Supervisor (queue worker + scheduler safety)
 - `mysqldump` on PATH (for `db:backup`)
@@ -22,15 +22,17 @@ composer install --no-dev --optimize-autoloader
 cp .env.example .env
 php artisan key:generate
 
-# Edit .env (DB, MAIL, APP_URL, INDEXNOW_KEY, license, AI providers...)
+# Edit .env (DB, MAIL, APP_URL, license, first admin, AI providers...)
+# Set HELPDESK_ADMIN_EMAIL and a unique HELPDESK_ADMIN_PASSWORD (16+ chars).
 
 php artisan migrate --force
-php artisan db:seed --force        # optional: demo/seed data
+php artisan db:seed --force
 
 npm ci
 npm run build
 
 php artisan storage:link
+# Remove HELPDESK_ADMIN_PASSWORD from .env before caching configuration.
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
@@ -41,6 +43,17 @@ Set permissions:
 ```bash
 chown -R www-data:www-data storage bootstrap/cache
 ```
+
+## Production first admin
+
+The production seeder never creates the public demo accounts or sample tickets. For a fresh production database, set these values in `.env` before seeding:
+
+```env
+HELPDESK_ADMIN_EMAIL=admin@your-company.example
+HELPDESK_ADMIN_PASSWORD=<unique-random-password-at-least-16-characters>
+```
+
+Run `php artisan db:seed --force`, verify that the admin can sign in, then remove `HELPDESK_ADMIN_PASSWORD` from `.env` and only then run `php artisan config:cache`. Re-running the seeder will not replace an existing admin password. Keep the local/testing demo password out of production.
 
 ## 3. Environment (.env) essentials
 
@@ -60,8 +73,12 @@ DB_PASSWORD=secret
 QUEUE_CONNECTION=database
 CACHE_STORE=database
 
-# SEO: IndexNow key (also served at public/<key>.txt)
-INDEXNOW_KEY=7e438dacbaa7c73b49069345438e5d9c
+# First production admin; required only for the first production seed
+HELPDESK_ADMIN_EMAIL=admin@your-company.example
+HELPDESK_ADMIN_PASSWORD=<unique-random-password-at-least-16-characters>
+
+# SEO: generate your own IndexNow key; never reuse an example key
+INDEXNOW_KEY=<your-unique-indexnow-key>
 
 # Optional: path to mysqldump if not on PATH
 # MYSQLDUMP_PATH=/usr/bin/mysqldump
@@ -133,3 +150,5 @@ Copy that directory off-server (S3/rsync) via your own cron for durability.
 ```bash
 php artisan db:backup --keep=30
 ```
+
+See [Release Readiness](docs/15-RELEASE-READINESS.md) for staging load tests, live channel checks, and backup/restore drills that must be completed against actual deployment infrastructure.

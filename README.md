@@ -6,7 +6,7 @@ Self-hosted, AI-assisted helpdesk & customer support platform built with **Larav
 
 Tickets, live conversations, knowledge base, SLA engine, automation rules, email piping, notifications (database + web push), granular RBAC, 2FA/TOTP, audit logs, REST API (Sanctum + scoped API keys), bilingual UI (**ID/EN**), and display timezone **Asia/Jakarta**.
 
-Current version: **1.0.0** (see `VERSION` and `config/helpdesk.php`; changelog in [docs/12-CHANGELOG.md](docs/12-CHANGELOG.md)).
+Current version: **1.5.2** (see `VERSION` and `config/helpdesk.php`; changelog in [docs/12-CHANGELOG.md](docs/12-CHANGELOG.md)).
 
 ---
 
@@ -39,7 +39,7 @@ Current version: **1.0.0** (see `VERSION` and `config/helpdesk.php`; changelog i
 
 - PHP 8.3+ (extensions: `bcmath ctype curl dom fileinfo json mbstring openssl pcre pdo_mysql/pdo_sqlite tokenizer xml`, plus `intl`)
 - Composer 2
-- Node.js 18+ & npm
+- Node.js 20+ & npm
 - MySQL 8.0+ (production) or SQLite (local/dev)
 - A queue worker + scheduler entry for background jobs (see Deployment)
 
@@ -59,8 +59,8 @@ php artisan migrate --force
 # Roles, permissions, demo data
 php artisan db:seed --force
 
-# Frontend (Tabler + Inter + ApexCharts, all local via npm)
-npm install
+# Frontend (Tabler + Manrope + Chart.js, all local via npm)
+npm ci
 npm run build
 
 php artisan storage:link
@@ -91,7 +91,12 @@ AI providers and keys are configured in **Admin → AI Providers** (keys encrypt
 composer dev   # serve + queue:listen + pail + vite (concurrently)
 ```
 
-Default seeded accounts (see `database/seeders/*`): admin, manager, agents, customers — change passwords immediately.
+`db:seed` creates demo accounts only outside production. Local/testing demo login:
+
+- `admin@helpdesk.test` / `password`
+- `manager@helpdesk.test`, `agent@helpdesk.test`, `customer@helpdesk.test` / `password`
+
+Production seeding does **not** create demo users or sample tickets. Set `HELPDESK_ADMIN_EMAIL` and a unique `HELPDESK_ADMIN_PASSWORD` (16+ characters) for the first admin before `php artisan db:seed --force`; remove the password from the environment before caching config. See [Deployment](DEPLOYMENT.md#production-first-admin).
 
 ---
 
@@ -119,9 +124,11 @@ Set `METRICS_TOKEN` and scrape `GET /metrics` with `Authorization: Bearer <token
 ## Testing
 
 ```bash
-php artisan test            # 220 tests: auth, IDOR/ownership, attachments, automation, AI, channels, email/SMS piping, SLA, reports, API keys, security, inbox ops, chat, approvals, predictive SLA, KB gaps, branding, UI fixes
+php artisan test            # PHPUnit feature and unit suite
 vendor/bin/pint --test      # code style (Laravel preset)
+vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 npm run build               # frontend bundle must succeed
+npm run test:e2e            # Chromium browser smoke tests (Playwright)
 ```
 
 Security coverage includes negative tests: customer A ↔ ticket/attachment/conversation of customer B, internal-note leakage (web + API), revoked/expired/scoped API keys, email-reply spoofing, nested impersonation, AI-outage fallback.
@@ -133,11 +140,12 @@ Security coverage includes negative tests: customer A ↔ ticket/attachment/conv
 See **[DEPLOYMENT.md](DEPLOYMENT.md)** (Ubuntu/Nginx + PHP-FPM, Supervisor, permissions, `storage:link`, Vite build) and the docs set:
 
 - [docs/05-FEATURES.md](docs/05-FEATURES.md) — feature reference
-- [docs/06-API.md](docs/06-API.md) — REST API (22 routes, Sanctum + scoped keys + idempotency)
+- [docs/06-API.md](docs/06-API.md) — REST API (41 OpenAPI paths, Sanctum + scoped keys + idempotency)
 - [docs/07-AI-PROVIDERS.md](docs/07-AI-PROVIDERS.md) — DB-driven providers, failover, budgets, RAG
 - [docs/09-SECURITY.md](docs/09-SECURITY.md) — security model
 - [docs/10-DEPLOYMENT.md](docs/10-DEPLOYMENT.md) — deployment (Redis opsional, scheduler aktual, backup/restore, health)
-- [docs/12-CHANGELOG.md](docs/12-CHANGELOG.md) — changelog (1.0.0 stable)
+- [docs/12-CHANGELOG.md](docs/12-CHANGELOG.md) — changelog (current: 1.5.2)
+- [docs/15-RELEASE-READINESS.md](docs/15-RELEASE-READINESS.md) — release gates and items requiring live infrastructure
 - [docs/13-ACCESS-MATRIX.md](docs/13-ACCESS-MATRIX.md) — Role × Aksi access matrix
 - [docs/14-WEBHOOKS.md](docs/14-WEBHOOKS.md) — outbound webhooks (HMAC, retry, idempotency)
 
@@ -149,6 +157,8 @@ npm ci && npm run build
 php artisan migrate --force
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
+
+Before creating a distribution ZIP, run `pwsh -File scripts/New-ReleasePackage.ps1`. It packages project sources plus built assets, and excludes `.env`, dependencies, logs, caches, uploaded data, site-specific verification files, and existing ZIPs. It refuses to overwrite the protected `helpdeskai.zip`.
 
 No build or runtime asset is loaded from a CDN — the UI works fully offline from `public/build`.
 

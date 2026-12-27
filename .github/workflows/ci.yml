@@ -38,8 +38,17 @@ jobs:
       - name: Install PHP dependencies
         run: COMPOSER_NO_SCRIPTS=1 composer install --prefer-dist --no-progress --no-interaction
 
+      - name: Discover Laravel packages
+        run: php artisan package:discover --ansi
+
+      - name: Audit PHP dependencies
+        run: composer audit --no-interaction
+
       - name: Check code style (Pint)
         run: vendor/bin/pint --test
+
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
       - name: Run tests (sqlite :memory:)
         run: php artisan test
@@ -53,8 +62,17 @@ jobs:
       - name: Install JS dependencies
         run: npm ci
 
+      - name: Audit JS dependencies
+        run: npm audit --audit-level=high
+
       - name: Build frontend assets
         run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser smoke tests
+        run: npm run test:e2e
 
   mysql:
     name: Tests (MySQL 8)
@@ -96,5 +114,7 @@ jobs:
           coverage: none
       - name: Install PHP dependencies
         run: COMPOSER_NO_SCRIPTS=1 composer install --prefer-dist --no-progress --no-interaction
+      - name: Discover Laravel packages
+        run: php artisan package:discover --ansi
       - name: Run tests (MySQL 8)
         run: php artisan test

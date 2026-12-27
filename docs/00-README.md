@@ -2,7 +2,7 @@
 
 ## What is HelpDesk AI?
 
-**HelpDesk AI** is a full-stack, production-ready **help desk & customer support platform** built on Laravel 13 with Blade views, Alpine.js, Tabler CSS (bundled locally via Vite from npm `@tabler/core`, no CDN), and Reverb WebSockets. It provides enterprise-grade ticket management, AI-powered intelligence, real-time live chat, knowledge base, analytics, email piping, automation rules, SLA management, REST API, and programmatic SEO — all in one monolith.
+**HelpDesk AI** is a self-hosted **help desk & customer support platform** built on Laravel 13 with Blade views, Alpine.js, Tabler CSS (bundled locally via Vite from npm `@tabler/core`, no CDN), and optional Reverb WebSockets. It provides ticket management, AI-assisted workflows, live chat, knowledge base, analytics, email piping, automation rules, SLA management, REST API, and programmatic SEO — all in one monolith.
 
 Key differentiators:
 - **AI features classify, suggest, analyze sentiment** on every ticket — without hardcoding any AI provider
@@ -27,7 +27,7 @@ Key differentiators:
 | Auth + RBAC | Laravel Breeze + Spatie Permission | 2.4+ / 7.4+ |
 | API Auth | Laravel Sanctum | 4.x |
 | AI Features | Laravel HTTP client adapters (OpenAI-compatible, Anthropic, Gemini) |
-| Charts | ApexCharts via npm | 7.x |
+| Charts | Chart.js via npm | 4.x |
 
 ---
 
@@ -50,13 +50,13 @@ cd helpdeskai
 
 # Install dependencies
 composer install
-npm install
+npm ci
 
 # Environment setup
 cp .env.example .env
 php artisan key:generate
 
-# Run migrations & seeders
+# Run migrations and local/testing demo seeders
 php artisan migrate --seed
 
 # Build frontend assets
@@ -82,15 +82,16 @@ This starts 4 processes concurrently:
 | `http://localhost:8000/admin` | Admin panel (admin only) |
 | `http://localhost:8000/dashboard` | User dashboard |
 
-### Default Credentials
+### Local/testing demo credentials
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | `admin@helpdeskai.test` | `password` |
-| Agent | `agent@helpdeskai.test` | `password` |
-| Customer | `customer@helpdeskai.test` | `password` |
+| Admin | `admin@helpdesk.test` | `password` |
+| Manager | `manager@helpdesk.test` | `password` |
+| Agent | `agent@helpdesk.test` | `password` |
+| Customer | `customer@helpdesk.test` | `password` |
 
-> **Note:** Run `php artisan db:seed` to create these accounts after `migrate`.
+> These intentionally weak credentials are created only outside production. Production seeding requires a unique `HELPDESK_ADMIN_PASSWORD` of at least 16 characters and does not create demo users or sample tickets. See [10-DEPLOYMENT.md](10-DEPLOYMENT.md#production-bootstrap-administrator).
 
 ---
 
@@ -104,21 +105,21 @@ helpdeskai/
 │   │   ├── Controllers/      # Web controllers (Admin/, Auth/)
 │   │   ├── Middleware/        # CheckRole, ApiKeyAuth
 │   │   └── Requests/         # Form requests
-│   ├── Models/               # 53 Eloquent models
+│   ├── Models/               # Eloquent domain models
 │   └── Providers/            # Service providers
 ├── config/                   # 18 config files
 ├── database/
 │   ├── factories/            # Model factories
-│   ├── migrations/           # 62 migration files
+│   ├── migrations/           # Database migrations
 │   └── seeders/              # Database seeders
 ├── docs/                     # Documentation (you are here)
 ├── public/                   # Public web root
 ├── resources/
 │   ├── css/                  # Tabler CSS (local @tabler/core import)
-│   ├── js/                   # Alpine.js + ApexCharts (app.js, bootstrap.js)
+│   ├── js/                   # Alpine.js + Chart.js analytics entry
 │   └── views/                # Blade templates
 ├── routes/
-│   ├── web.php               # Web routes (314 lines)
+│   ├── web.php               # Web routes
 │   ├── auth.php              # Auth routes (Breeze)
 │   ├── channels.php          # WebSocket channel auth
 │   └── console.php           # Artisan scheduler
@@ -126,7 +127,7 @@ helpdeskai/
 ├── tests/                    # PHPUnit tests
 ├── .env.example              # Environment template
 ├── composer.json             # PHP dependencies
-├── package.json              # Node dependencies (@tabler/core, alpinejs, apexcharts)
+├── package.json              # Node dependencies (@tabler/core, alpinejs, chart.js)
 └── vite.config.js              # builds resources/{css,js} to public/build
 ```
 
@@ -143,7 +144,7 @@ helpdeskai/
 - **Productivity & Automation** — automation rules (event → condition → action), SLA policies, canned responses
 - **Email Piping** — create/reply to tickets via email
 - **Multi-Language** - bilingual English + Indonesian (570+ ID translation keys)
-- **REST API** - `/api` + versioned `/api/v1` (24 routes, Sanctum or scoped API keys, idempotency, rate limiting)
+- **REST API** - `/api` + versioned `/api/v1` (41 OpenAPI paths, Sanctum or scoped API keys, idempotency, rate limiting)
 - **Programmatic SEO** — `/best-helpdesk-software-{year}`, `/compare/{a}-vs-{b}`, `/alternatives-to/{slug}`
 - **Security** - CSRF, XSS prevention, hashed API keys, encrypted AI provider keys, 2FA (TOTP), audit logging, rate limiting
 - **PWA & Mobile** — PWA-ready with service worker
@@ -158,6 +159,7 @@ composer run dev
 
 # Run tests
 composer run test
+npm run test:e2e
 
 # Run individual test
 php artisan test --filter=YourTest
@@ -198,6 +200,7 @@ npm run build
 | `11-DEVELOPMENT.md` | Development Guide |
 | `12-CHANGELOG.md` | Version Changelog |
 | `PROGRESS.md` | Build Progress Tracker |
+| `15-RELEASE-READINESS.md` | Release gates and external verification checklist |
 
 ---
 

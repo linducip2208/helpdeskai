@@ -18,6 +18,12 @@
 /public/build
 /public/hot
 /public/storage
+/database/e2e.sqlite
+/database/security-zap.sqlite
+/storage/framework/testing/e2e-*.sqlite*
+/dist
+/playwright-report
+/test-results
 /storage/*.key
 /storage/app/.license.lock
 /storage/pail

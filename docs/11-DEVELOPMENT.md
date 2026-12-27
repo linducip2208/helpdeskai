@@ -17,7 +17,7 @@ cd helpdeskai
 
 # Install
 composer install
-npm install
+npm ci
 
 # Environment
 cp .env.example .env
@@ -117,7 +117,7 @@ chore: Update composer dependencies
 
 **Rules:**
 - Keep JS inline via `x-data` / `x-show` / `@click`; no `.vue` SFC files
-- Global setup lives in `resources/js/app.js` (`Alpine.start()`, Tabler JS, `window.ApexCharts`)
+- Global setup lives in `resources/js/app.js` (`Alpine.start()` and Tabler JS); `resources/js/admin-analytics.js` loads the tree-shaken Chart.js controllers needed by the analytics trend chart.
 
 ### Tabler CSS (local bundle, CDN dilarang)
 
@@ -166,12 +166,15 @@ import '@tabler/core/dist/js/tabler.min.js';
 |------|-----------|---------|
 | Unit | `tests/Unit/` | Model logic, service methods, helpers |
 | Feature | `tests/Feature/` | HTTP requests, controller actions, middleware |
-| Browser | Not yet configured | E2E with Laravel Dusk (planned) |
+| Browser | `tests/E2E/` | Playwright/Chromium smoke tests for public pages, admin login/inbox, and ticket creation |
 
 ### Running Tests
 ```bash
 # All tests
 composer run test  # or: php artisan test
+
+# Browser smoke tests (install Chromium once with `npx playwright install chromium`)
+npm run test:e2e
 
 # Single test file
 php artisan test --filter=TicketTest
@@ -190,6 +193,8 @@ Tests use SQLite in-memory database by default:
 DB_CONNECTION=sqlite
 DB_DATABASE=:memory:
 ```
+
+Playwright uses its own uniquely named SQLite file under `storage/framework/testing/`; it runs migrations and demo seeders before browser tests and removes only the file created for that run.
 
 ### Writing Tests
 

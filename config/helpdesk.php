@@ -2,7 +2,7 @@
 
 return [
     'name' => env('HELPDESK_NAME', 'HelpDesk AI'),
-    'version' => '1.5.1',
+    'version' => '1.5.2',
 
     'ticket_prefix' => env('HELPDESK_TICKET_PREFIX', 'TKT'),
     'default_priority' => env('HELPDESK_DEFAULT_PRIORITY', 'medium'),
@@ -49,4 +49,17 @@ return [
     ],
 
     'sales_contact' => env('HELPDESK_SALES_CONTACT', '081296052010'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | First production administrator
+    |--------------------------------------------------------------------------
+    | Used once by AdminUserSeeder when the production database has no admin.
+    | Use a unique password (16+ characters) and remove it from the runtime
+    | environment after the initial seed.
+    */
+    'bootstrap_admin' => [
+        'email' => env('HELPDESK_ADMIN_EMAIL'),
+        'password' => env('HELPDESK_ADMIN_PASSWORD'),
+    ],
 ];

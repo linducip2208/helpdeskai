@@ -1,5 +1,14 @@
 # 12 — Changelog
 
+## 1.5.2 (2026-12-27) - Release hardening, production seeding, and browser smoke tests
+
+- Production seed safety: the first deployment admin must be explicitly configured with `HELPDESK_ADMIN_EMAIL` and a unique password of at least 16 characters; the account is verified explicitly without weakening mass-assignment protection, and demo users/sample tickets are restricted to local/testing.
+- Fixed admin-created tickets: the form now submits the customer and description fields required by the controller, with feature and browser regression coverage.
+- CI now includes PHPStan, Composer/npm dependency audits, production asset build, and Playwright/Chromium smoke tests. Added a passive ZAP workflow for an isolated test app, staging-gated k6 profile, and release ZIP packager with runtime/secrets exclusions.
+- Replaced ApexCharts 7.8.0 (OEM terms for interactive third-party redistribution) with tree-shaken Chart.js 4.6.4 (MIT) for admin analytics; the browser smoke test now verifies chart initialization. The analytics chunk dropped from about 947 kB to 181 kB (271 kB to 63 kB gzipped).
+- Verified 2026-12-27: PHPUnit **237 tests / 929 assertions** passed; Playwright **3/3** passed; Pint clean; PHPStan 0 errors; `composer validate --strict` valid; Composer and npm audits reported no advisories/vulnerabilities; Vite build succeeded.
+- Live marketplace pairing, provider delivery, MySQL install/restore, ZAP workflow execution, staging load test, and independent penetration testing remain pending; see [15-RELEASE-READINESS.md](15-RELEASE-READINESS.md).
+
 ## 1.5.1 (2026-12-26) - UI fixes: buttons, modals, command palette, dead admin links
 
 - Fixed home "Nanti saja" popup: Tabler `.d-block` (with `!important`) overrode Alpine `x-show` display none; modal visibility now uses `:class="{ 'show d-block': open }"` on home popup, command palette, and `<x-modal>`.

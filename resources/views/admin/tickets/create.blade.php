@@ -19,9 +19,20 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="body" class="form-label">Description</label>
-                        <textarea name="body" id="body" rows="6" class="form-control" placeholder="Detailed description of the issue..." required>{{ old('body') }}</textarea>
-                        @error('body') <p class="text-danger small mt-1">{{ $message }}</p> @enderror
+                        <label for="user_id" class="form-label">Customer</label>
+                        <select name="user_id" id="user_id" class="form-select" required>
+                            <option value="">Select Customer</option>
+                            @foreach($customers ?? [] as $customer)
+                            <option value="{{ $customer->id }}" {{ old('user_id') == $customer->id ? 'selected' : '' }}>{{ $customer->name }} ({{ $customer->email }})</option>
+                            @endforeach
+                        </select>
+                        @error('user_id') <p class="text-danger small mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea name="description" id="description" rows="6" class="form-control" placeholder="Detailed description of the issue..." required>{{ old('description') }}</textarea>
+                        @error('description') <p class="text-danger small mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="row">

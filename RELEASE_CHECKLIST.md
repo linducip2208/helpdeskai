@@ -1,11 +1,11 @@
-# Release Checklist — HelpDesk AI v1.0.0
+# Release Checklist — HelpDesk AI v1.5.2
 
 > Jalankan checklist ini berurutan sebelum setiap rilis. Tandai `[x]` bila lolos.
 
 ## 1. Version
 
-- [ ] `VERSION` berisi versi rilis (saat ini `1.5.1`) 
-- [ ] `config/helpdesk.php` → `'version'` sama dengan isi `VERSION` (`1.5.1`)
+- [ ] `VERSION` berisi versi rilis (saat ini `1.5.2`)
+- [ ] `config/helpdesk.php` → `'version'` sama dengan isi `VERSION` (`1.5.2`)
 - [ ] `docs/12-CHANGELOG.md` memiliki entri untuk versi ini
 - [ ] `/health` menampilkan versi yang benar (dibaca dari file `VERSION`)
 
@@ -13,14 +13,21 @@
 
 ```bash
 vendor/bin/pint --test
+vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 php artisan test        # sqlite :memory: (lihat phpunit.xml)
 npm run build           # bundle frontend harus sukses
+npm run test:e2e        # Chromium browser smoke tests
+composer audit
+npm audit --audit-level=high
 ```
 
 - [ ] `composer validate --strict` lolos
 - [ ] `vendor/bin/pint --test` lolos (Laravel preset)
+- [ ] `vendor/bin/phpstan analyse --no-progress --memory-limit=1G` lolos
 - [ ] `php artisan test` hijau (auth, IDOR/ownership, attachments, automation, AI fallback, email piping, API keys)
-- [ ] `npm ci && npm run build` sukses tanpa error
+- [ ] `npm ci && npm run build` sukses (tinjau dan catat warning ukuran chunk bila ada)
+- [ ] `npm run test:e2e` lolos (`/health` version, public pages, admin analytics/inbox, create ticket)
+- [ ] `composer audit` dan `npm audit --audit-level=high` bersih
 
 ## 3. Security grep
 
@@ -40,13 +47,14 @@ php artisan db:seed --force
 ```
 
 - [ ] `migrate:fresh` sukses dari nol (MySQL 8.0+ DAN sqlite)
-- [ ] `db:seed` sukses: `RolesAndPermissionsSeeder` (5 role, 41 permission), akun demo admin/manager/agent/customer
+- [ ] `db:seed` sukses dari nol di SQLite dan MySQL 8
+- [ ] Production seed hanya membuat admin dari `HELPDESK_ADMIN_EMAIL` + password unik 16+ karakter; tidak menambah akun demo atau sample tickets
 - [ ] Tidak ada migrasi yang merusak data (cek `doctrine/dbal` bila ada rename/drop kolom)
 
 ## 5. Build
 
 - [ ] `npm ci && npm run build` → `public/build` terisi (manifest + hashed assets)
-- [ ] Tidak ada aset build/runtime yang dimuat dari CDN (Tabler/Inter/ApexCharts via npm lokal, `grep -ri "cdn\.\|unpkg\|jsdelivr" resources/views | grep -v "cdn-cgi"` kosong)
+- [ ] Tidak ada aset build/runtime yang dimuat dari CDN (Tabler/Manrope/Chart.js via npm lokal, `grep -ri "cdn\.\|unpkg\|jsdelivr" resources/views | grep -v "cdn-cgi"` kosong)
 - [ ] `php artisan storage:link` ada di target deploy
 - [ ] Production optimize: `config:cache && route:cache && view:cache && event:cache`
 
@@ -60,10 +68,12 @@ php artisan db:seed --force
 
 ## 7. Documentation
 
-- [ ] `docs/00-README.md` … `docs/14-WEBHOOKS.md` konsisten dengan kode (tidak ada klaim fiktif)
-- [ ] `docs/06-API.md` hanya memuat endpoint yang ada di `routes/api.php`
+- [ ] `docs/00-README.md` … `docs/15-RELEASE-READINESS.md` konsisten dengan kode (tidak ada klaim fiktif)
+- [ ] `docs/06-API.md` cocok dengan `routes/api.php`, `routes/api_v1.php`, dan `public/openapi.json`
 - [ ] `docs/13-ACCESS-MATRIX.md` cocok dengan `database/seeders/RolesAndPermissionsSeeder.php`
 - [ ] `README.md`: positioning, fitur aktual, lisensi proprietary + kontak 081296052010, link ke docs
+- [ ] Jalankan `pwsh -File scripts/New-ReleasePackage.ps1` dan periksa ZIP: tidak ada `.env`, `vendor`, `node_modules`, runtime logs, backup, atau lock file lisensi
+- [ ] Buka `docs/15-RELEASE-READINESS.md`; item live yang belum diuji harus tetap ditandai pending (jangan klaim lulus)
 
 ## 8. Backup
 
@@ -105,7 +115,7 @@ php artisan db:seed --force
 
 ## 12. Assets (no CDN)
 
-- [ ] `vite.config.js` + `package.json`: `@tabler/core`, `@fontsource/inter`, `apexcharts` via npm
+- [ ] `vite.config.js` + `package.json`: `@tabler/core`, `@fontsource-variable/manrope`, `chart.js` via npm
 - [ ] Blade tidak memuat `<link>`/`<script>` ke CDN eksternal untuk CSS/JS runtime
 - [ ] PWA: `/manifest.json`, `/sw.js`, `/offline.html` reachable (dikecualikan dari `RequirePair`)
 

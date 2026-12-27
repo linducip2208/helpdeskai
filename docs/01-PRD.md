@@ -329,7 +329,7 @@ Unlike SaaS tools that lock users into specific AI models and recurring fees, He
 | spatie/laravel-permission | 7.4+ | Roles & permissions |
 | barryvdh/laravel-dompdf | 3.x | PDF generation || @tabler/core | 1.6+ | Tabler CSS/JS via npm (local Vite bundle, no CDN) |
 | alpinejs | 3.x | Lightweight JS interactions in Blade views |
-| apexcharts | 7.x | Dashboard charts via npm |
+| chart.js | 4.x | Admin analytics trend chart via npm (MIT) |
 
 ### Infrastructure
 

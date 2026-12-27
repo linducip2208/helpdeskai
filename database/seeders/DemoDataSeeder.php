@@ -17,12 +17,17 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 
 class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('DemoDataSeeder is disabled outside local/testing environments.');
+        }
+
         $this->command->info('Seeding 5000+ demo records...');
 
         $this->seedDepartmentsAndCategories();

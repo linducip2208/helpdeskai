@@ -196,8 +196,8 @@ database/
 
 resources/
 ├── css/                                 # Tabler CSS entry (@tabler/core import)
-├── js/                                  # Alpine.js + ApexCharts entry (app.js)
-│   ├── app.js                           # Alpine.start(), Tabler JS, ApexCharts global
+├── js/                                  # Alpine.js app + admin analytics entry
+│   ├── app.js                           # Alpine.start() and Tabler JS
 │   ├── bootstrap.js                     # axios defaults
 │   └── push.js                          # push notification helper
 └── views/                               # Blade templates (layouts, admin, user, public)
@@ -284,14 +284,14 @@ resources/views/
 ├── knowledge-base/ + blog/     # Public content views
 └── seo/                        # pSEO views (best-helpdesk, compare, alternatives)
 
-resources/css/app.css           # @import '@tabler/core/dist/css/tabler.min.css' (+ Inter font)
-resources/js/app.js             # Tabler JS + ApexCharts global + Alpine.start()
+resources/css/app.css           # @import '@tabler/core/dist/css/tabler.min.css' (+ Manrope font)
+resources/js/app.js             # Tabler JS + Alpine.start()
 ```
 
 - **Layouts:** `app` (authenticated), `admin` (admin panel), `guest` (auth pages) — loaded via `@vite(['resources/css/app.css', 'resources/js/app.js'])`.
 - **Components:** Blade `@include` / `<x-*>` components for cards, badges, pagination, alerts.
 - **Interactivity:** Alpine.js `x-data` / `x-show` / `x-cloak` for dropdowns, modals, toggles — no build-step components.
-- **Charts:** ApexCharts imported from npm (`window.ApexCharts`) for dashboard graphs; data served as JSON from admin analytics endpoints.
+- **Charts:** Tree-shaken Chart.js imported from npm for the admin analytics trend graph; chart data is serialized from the analytics endpoint into the Blade view.
 - **Build:** `npm run build` → Vite compiles `resources/css/app.css` + `resources/js/app.js` to `public/build` (manifest + versioned assets). Tabler and fonts resolve from `node_modules`, never from CDN.
 
 ---

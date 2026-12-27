@@ -143,7 +143,7 @@ class TicketController extends Controller
             'departments' => Department::all(['id', 'name']),
             'categories' => Category::all(['id', 'name']),
             'agents' => User::whereHas('roles', fn ($q) => $q->where('name', 'agent'))->get(['id', 'name']),
-            'customers' => User::whereHas('roles', fn ($q) => $q->where('name', 'customer'))->get(['id', 'name']),
+            'customers' => User::whereHas('roles', fn ($q) => $q->where('name', 'customer'))->get(['id', 'name', 'email']),
             'customFields' => app(CustomFieldService::class)->forDepartment(null),
             'fieldsUrl' => route('admin.tickets.fields'),
         ]);

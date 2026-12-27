@@ -1,0 +1,82 @@
+name: ZAP baseline (local test app)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    name: Passive baseline scan of an isolated test instance
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8000
+      APP_LOCALE: en
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/security-zap.sqlite
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: array
+      SESSION_DRIVER: database
+      MAIL_MAILER: array
+      BROADCAST_CONNECTION: log
+      HELPDESK_AI_ENABLED: "false"
+      LICENSE_DEV_BYPASS: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, json, mbstring, openssl, pcre, pdo_sqlite, sqlite3, tokenizer, xml, intl
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install JS dependencies and build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Migrate, seed, and start isolated app
+        run: |
+          touch database/security-zap.sqlite
+          php artisan migrate:fresh --seed --force
+          php artisan serve --host=0.0.0.0 --port=8000 > "$RUNNER_TEMP/laravel-zap.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/laravel-zap.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/health > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/laravel-zap.log"
+          exit 1
+
+      - name: Run passive ZAP baseline
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/zap/wrk/:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:8000 -m 5 -I -r /zap/wrk/zap-report.html
+
+      - name: Upload ZAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-report
+          path: zap-report.html
+          if-no-files-found: ignore

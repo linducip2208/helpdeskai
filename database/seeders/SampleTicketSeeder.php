@@ -8,11 +8,16 @@ use App\Models\Ticket;
 use App\Models\TicketReply;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class SampleTicketSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('Sample tickets must not be seeded outside local/testing environments.');
+        }
+
         $user = User::where('email', 'customer@helpdesk.test')->first();
         $agent = User::where('email', 'agent@helpdesk.test')->first();
         $department = Department::where('name', 'Technical Support')->first();

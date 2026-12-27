@@ -1,87 +1,77 @@
-# HelpDesk AI - Build Progress
+# HelpDesk AI — Current Project Status
 
-## Phase 0: Foundation ✅
-- [x] Laravel 13 project scaffolded
-- [x] Breeze Blade stack installed (NO Vue, pure Laravel Blade)
-- [x] All composer packages (Breeze, Reverb, Sanctum, Spatie, DomPDF)
-- [x] Config files (helpdesk.php, seo.php, auth.php, reverb.php)
-- [x] Database migrations (30 tables, all migrated)
-- [x] 26 Eloquent models with relationships + casts
-- [x] TicketStatus enum
-- [x] Spatie RBAC (admin/agent/customer + 5 permissions)
-- [x] 12 seeders executed successfully
-- [x] 3 seeded accounts (admin/agent/customer@helpdesk.test)
+> Snapshot: **v1.5.2**, 2026-12-27. `VERSION`, `config/helpdesk.php`, README, and changelog are the release-version sources of truth.
 
-## Phase 1: Core Backend ✅
-- [x] 45 Controllers (Admin 21, User 3, Public 6, API 7, Auth 8)
-- [x] 5 Services (AiService, TicketService, EmailPipingService, SlaService, ActivityLogService)
-- [x] 3 AI Adapters (OpenAiCompatible, Anthropic, Gemini)
-- [x] 178 routes (web + api), all compiling clean
-- [x] Middleware (CheckRole, ApiKeyAuth, Spatie permission)
+## Verification snapshot
 
-## Phase 2: Frontend Blade ✅ (56 views)
-- [x] Landing page (home.blade.php)
-- [x] Admin layout (dark sidebar, 16 nav items, 6 sections)
-- [x] Admin Dashboard (4 stat cards, charts, recent tickets)
-- [x] Admin Tickets (index, show, create, edit)
-- [x] Admin CRUD stubs (departments, categories, users, conversations + 18 more)
-- [x] User views (tickets index/show/create, conversations index/show)
-- [x] Public views (blog, services, knowledge base, contact)
-- [x] pSEO views (best-helpdesk, compare, alternatives) with JSON-LD
-- [x] All views use Tabler CSS (local Vite bundle from npm, no CDN), rounded cards, status color badges
-
-## Phase 3: Documentation ✅
-- [x] 15 MD files (~6,200 lines total)
-- [x] PRD, Architecture, ERD, Database, Features, API, AI Providers, pSEO, Security, Deployment, Development, Changelog
-
-## Phase 4: AI System ✅
-- [x] 20 provider preset templates (storage/app/ai-presets/)
-- [x] Dynamic provider system (ZERO hardcoded)
-- [x] 3 format-based adapters covering 99% of LLM providers
-- [x] OpenAI-compatible adapter covers 15+ providers
-- [x] Encrypted API key storage
-- [x] Usage logging with cost tracking
-
-## Stats (per 2026-12-26, v1.5.1)
-| Metric | Count |
-|--------|-------|
-| Routes | 424 (web + API) |
-| DB Tables | 70 migrations |
-| Models | 57 |
+| Area | Current repository count / status |
+|---|---:|
+| Registered application routes | 422 |
+| OpenAPI paths | 41 |
+| Migration files | 71 |
+| Eloquent models | 58 |
 | Controllers | 99 |
-| Services | 45 |
-| Blade Views | 188 |
+| Services and adapters | 45 |
+| Blade views | 189 |
 | Seeders | 16 |
-| Test files | 51 (220 tests) |
-| Docs | 15+ files |
-| AI Presets | 20 JSON templates |
+| AI provider presets | 24 |
+| PHPUnit test files | 55 |
+| PHPUnit tests / assertions | 237 / 929 (passed 2026-12-27) |
+| Browser smoke scenarios | 3 (Playwright/Chromium) |
 
-## Cara Jalan
+Latest verified checks:
+
 ```bash
-cd "D:\project laravel\helpdeskai"
-composer install
-npm install && npm run build
-php artisan migrate:fresh --seed
-php artisan serve
-# buka http://localhost:8000
+php artisan test --compact                         # 237 tests, 929 assertions
+vendor/bin/pint --test                             # passed
+vendor/bin/phpstan analyse --no-progress --memory-limit=1G  # 0 errors
+composer validate --strict && composer audit       # valid, no advisories
+npm audit --audit-level=high                       # 0 vulnerabilities
+npm run build                                      # passed; no large JS chunk warning
+npm run test:e2e                                   # 3 passed
 ```
 
-## Akun
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@helpdesk.test | password |
-| Agent | agent@helpdesk.test | password |
-| Customer | customer@helpdesk.test | password |
+The local E2E suite uses an isolated, uniquely named SQLite database and removes only the file it created. Live checks that require external services are tracked separately in [15-RELEASE-READINESS.md](15-RELEASE-READINESS.md).
 
-## Stack Final
-- **Backend:** Laravel 13 + PHP 8.3
-- **Frontend:** Blade + Tabler CSS (local `@tabler/core` via Vite, no CDN) + Alpine.js + ApexCharts (NO Vue/Inertia/Tailwind)
-- **DB:** MySQL 8.0+
-- **WebSocket:** Laravel Reverb
-- **API Auth:** Laravel Sanctum
-- **AI:** Fully dynamic, 20 preset templates, 3 format adapters
+## Local development
+
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+npm ci
+npm run build
+php artisan migrate --seed
+composer run dev
+```
+
+Local/testing-only demo accounts:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@helpdesk.test` | `password` |
+| Manager | `manager@helpdesk.test` | `password` |
+| Agent | `agent@helpdesk.test` | `password` |
+| Customer | `customer@helpdesk.test` | `password` |
+
+Do not use these credentials in a production environment. Production seeding skips demo accounts and sample tickets, and requires a separately configured admin email plus a unique password of at least 16 characters. See [10-DEPLOYMENT.md](10-DEPLOYMENT.md#production-bootstrap-administrator).
+
+## Stack
+
+- **Backend:** Laravel 13 / PHP 8.3
+- **Frontend:** Blade, Alpine.js, local Tabler assets, Manrope, Chart.js
+- **Database:** MySQL 8 for production; SQLite supported for development/tests
+- **Realtime:** Laravel Reverb (optional)
+- **API:** Sanctum and scoped API keys; unversioned + `/api/v1`
+- **AI:** OpenAI-compatible, Anthropic, and Gemini adapters; buyer-provided credentials
+- **Distribution:** Proprietary commercial license, marketplace pairing, PowerShell release packager
+
+## Release status and outstanding live checks
+
+Repository-level tests, builds, dependency audits, and browser smoke tests can run in CI. Live marketplace activation/heartbeat, provider-specific channel sends, external load tests, MySQL restore drills, and an independent penetration test require credentials or an isolated deployment; their status is tracked in [15-RELEASE-READINESS.md](15-RELEASE-READINESS.md). They are not represented as passed here.
 
 ---
 
-**Last Updated:** 2026-12-26
-**Status:** ACTIVE — v1.4.0 (docs synced; see `docs/12-CHANGELOG.md` and `README.md` for current features)
+**Status:** Active — v1.5.2
+**Changelog:** [12-CHANGELOG.md](12-CHANGELOG.md)
+**Release gates:** [15-RELEASE-READINESS.md](15-RELEASE-READINESS.md)

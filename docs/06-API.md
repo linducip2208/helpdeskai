@@ -4,7 +4,7 @@
 
 ## Overview
 
-HelpDesk AI menyediakan REST API berjumlah **24 route** (lihat `routes/api.php` sebagai sumber kebenaran).
+HelpDesk AI menyediakan REST API dengan **41 OpenAPI paths** (gabungan route unversioned dan `/api/v1`; lihat `routes/api.php`, `routes/api_v1.php`, dan `public/openapi.json` sebagai sumber kebenaran).
 Semua endpoint mengembalikan JSON dan memakai autentikasi **Bearer token** via Laravel Sanctum **atau** scoped API key.
 
 > Dokumen ini hanya memuat endpoint yang benar-benar ada di `routes/api.php`.

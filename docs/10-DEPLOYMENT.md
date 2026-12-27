@@ -38,7 +38,7 @@ cd helpdeskai
 ### 2. Install Dependencies
 ```bash
 composer install --no-dev --optimize-autoloader
-npm install
+npm ci
 ```
 
 ### 3. Environment Configuration
@@ -87,8 +87,11 @@ chown -R www-data:www-data .
 
 ### 5. Database Setup
 ```bash
+# First production seed: configure HELPDESK_ADMIN_EMAIL and a unique
+# HELPDESK_ADMIN_PASSWORD (at least 16 characters) in .env.
 php artisan migrate --force
 php artisan db:seed --force
+# Remove HELPDESK_ADMIN_PASSWORD from .env before caching config.
 ```
 
 ### 6. Build Frontend
@@ -108,6 +111,10 @@ php artisan route:cache
 php artisan view:cache
 php artisan event:cache
 ```
+
+### Production bootstrap administrator
+
+Production seeders create only the administrator configured via `HELPDESK_ADMIN_EMAIL` and `HELPDESK_ADMIN_PASSWORD`; demo users and sample tickets are skipped. The bootstrap password must be at least 16 characters and unique. After first login, remove the password value from `.env` before running `config:cache`. Re-seeding never overwrites an existing admin password.
 
 ---
 
@@ -486,7 +493,7 @@ opcache.fast_shutdown=1
 ### Assets
 - All JS/CSS built with Vite (minified + tree-shaken)
 - Static asset caching headers set in Nginx (1 year for hashed assets)
-- No CDN for build/runtime assets — the UI is served fully offline from `public/build` (Tabler/Inter/ApexCharts bundled via npm). For high-traffic scenarios, put a reverse-proxy cache (e.g. Cloudflare in front of Nginx) instead of rewriting asset URLs to a CDN.
+- No CDN for build/runtime assets — the UI is served fully offline from `public/build` (Tabler/Manrope/Chart.js bundled via npm). For high-traffic scenarios, put a reverse-proxy cache (e.g. Cloudflare in front of Nginx) instead of rewriting asset URLs to a CDN.
 
 ---
 
@@ -552,7 +559,7 @@ GET /health
 {
   "status": "ok",
   "app": "HelpDesk AI",
-  "version": "1.0.0",
+  "version": "1.5.2",
   "time": "2026-10-06T12:00:00+07:00"
 }
 ```
